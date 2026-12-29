@@ -22,7 +22,7 @@ export const BACKS: { name: string; backs: Back[] }[] = [
     { id: 'jeans', name: 'Jeans', note: tr('Genoa made a sturdy blue cloth. Its French name, Gênes, gave us the word jeans.', 'Genova produceva una robusta tela blu. Dal suo nome francese, Gênes, viene la parola jeans.') },
     { id: 'mezzaro', name: 'Mezzaro', note: tr('The big flowered shawl of Genoa, printed with wooden blocks like these cards. Its favorite picture was a great tree.', 'Il grande scialle fiorito di Genova, stampato con matrici di legno come queste carte. Il motivo preferito era un grande albero.') },
     { id: 'ardesia', name: 'Ardesia', note: tr('Slate, the dark stone of Ligurian roofs.', 'La pietra scura dei tetti liguri.') },
-    { id: 'focaccia', name: 'Focaccia', note: tr('Oil, salt, and plenty of dimples.', 'Olio, sale e tanti buchi.') } ] },
+    { id: 'portovenere', name: 'Portovenere', note: tr('The striped church of San Pietro, on its rock near La Spezia. The Genoese built it in the 1200s.', 'La chiesa a fasce di San Pietro, sulla sua roccia vicino alla Spezia. La costruirono i genovesi nel Duecento.') } ] },
 ];
 export const ALL = BACKS.flatMap(g => g.backs);
 export const backUrl = (id: string) => new URL(`${import.meta.env.BASE_URL}${id === 'originale' ? 'cards/back' : `backs/${id}`}.webp`, document.baseURI).href;

@@ -78,18 +78,39 @@ def ardesia():
             b+=A(f'M{x} {y}V{y+h}Q{x+3} {y+h+36} {x+w/2} {y+h+38}Q{x+w-3} {y+h+36} {x+w} {y+h}V{y}Z',c,'#1a2233',3)+A(f'M{x+5} {y+h+4}Q{x+9} {y+h+30} {x+w/2} {y+h+32}',s='#ffffff',w=2,e='opacity=".22" stroke-linecap="round"')+''.join(A(f'M{x+rnd.uniform(9,40):.0f} {y+h+rnd.uniform(-2,22):.0f}q6 {rnd.uniform(-3,3):.0f} {rnd.uniform(8,15):.0f} 0',s='#10182a',w=1.3,e='opacity=".45"') for _ in range(3))
     out('ardesia',b,'#3a4458')
 
-# ── focaccia
-def focaccia():
-    rnd=random.Random(8); b='<defs><radialGradient id="g"><stop offset="0" stop-color="#a65f1e"/><stop offset=".55" stop-color="#c98330"/><stop offset="1" stop-color="#c98330" stop-opacity="0"/></radialGradient></defs>'
-    for _ in range(46): x,y=rnd.uniform(0,W),rnd.uniform(0,H); b+=f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rnd.uniform(28,60):.0f}" ry="{rnd.uniform(18,42):.0f}" fill="{rnd.choice(["#f0c069","#e2a648","#d8943a","#efc67c"])}" opacity=".45"/>'
-    for r in range(8):
-        for q in range(5):
-            x=44+q*88+(44 if r%2 else 0)+rnd.uniform(-7,7); y=44+r*98+rnd.uniform(-7,7)
-            if x>470: continue
-            k=rnd.uniform(.8,1.3); t=rnd.uniform(-35,35); j=lambda v:v+rnd.uniform(-3,3)
-            hole=f'M{j(-21):.0f} {j(1):.0f}Q{j(-20):.0f} {j(-15):.0f} {j(-2):.0f} {j(-15):.0f}T{j(21):.0f} {j(0):.0f}Q{j(18):.0f} {j(15):.0f} {j(1):.0f} {j(14):.0f}T{j(-21):.0f} {j(1):.0f}Z'
-            b+=G(f'translate({x:.0f} {y:.0f}) rotate({t:.0f}) scale({k:.2f})','<ellipse rx="42" ry="35" fill="url(#g)"/>'+A(hole,'#b06a22')+G('translate(0 3) scale(.84 .78)',A(hole,'#d49a2c'))+(A('M-11 1Q-4 -5 5 -2',s='#fbe6a4',w=2.6,e='stroke-linecap="round" opacity=".8"') if rnd.random()<.7 else ''))
-            if rnd.random()<.45: q_,w_=x+rnd.uniform(30,52),y+rnd.uniform(28,50); b+=f'<ellipse cx="{q_:.0f}" cy="{w_:.0f}" rx="{rnd.uniform(5,11):.0f}" ry="{rnd.uniform(4,8):.0f}" fill="#c98330" opacity=".55"/>'
-    for _ in range(120): x,y,s=rnd.uniform(0,W),rnd.uniform(0,H),rnd.uniform(3.5,7.5); b+=f'<g transform="translate({x:.0f} {y:.0f}) rotate({rnd.randrange(90)})"><rect x="1" y="1.500" width="{s:.1f}" height="{s:.1f}" fill="#8f5a1c" opacity=".5"/><rect width="{s:.1f}" height="{s:.1f}" fill="#fffaf0"/></g>'
-    out('focaccia',b,'#e6ad50')
-for f in (boccadasse,facciata,jeans,mezzaro,ardesia,focaccia): f()
+# ── San Pietro at Portovenere, on its rock at the mouth of the gulf of La Spezia
+def portovenere():
+    W1='#f3ead3'; D='#3a4458'; sw=f'stroke="{I}" stroke-width="3.2" stroke-linejoin="round"'
+    b=R(0,0,W,150,'#e9b872')+R(0,120,W,90,'#efc78a')+R(0,200,W,90,'#f4d8a8')+R(0,280,W,140,'#f8e6c6')+C(92,128,46,'#f8ecd0')
+    b+=''.join(A(f'M{x} {y}q9-9 18 0q9-9 18 0',s=I,w=2.6,e='stroke-linecap="round"') for x,y in ((40,232),(92,260),(150,206)))
+    b+=A('M-4 420Q40 372 96 384T190 400V432H-4Z','#8fb0b4',I,3)                                                  # Palmaria, across the water
+    b+=R(0,416,W,354,'#2d5f63')+''.join(A(f'M{x} {y}q8-7 16 0t16 0',s='#a9d2c5',w=3,e='stroke-linecap="round"') for x,y in ((18,452),(84,476),(20,520)))
+    def bands(x,y,w,h,n): return R(x,y,w,h,W1)+''.join(R(x,y+h*(2*k+1)/(2*n+1),w,h/(2*n+1),D) for k in range(n))+R(x,y,w,h,'none',sw)
+    pair=lambda x,y,k=1:G(f'translate({x} {y}) scale({k})',A('M-14 30V8a14 14 0 0 1 28 0V30Z',W1,I,2.6)+A('M-10 28V10a4.500 5 0 0 1 9 0V28ZM1 28V10a4.500 5 0 0 1 9 0V28Z',I))
+    # the bell tower
+    b+=bands(262,176,92,240,11)+A('M254 176L308 96L362 176Z','#b8503f',I,3.2,'stroke-linejoin="round"')+R(254,170,108,10,W1,sw)+A('M308 96V72M299 82H317',s=I,w=3.6)
+    b+=''.join(pair(x,y) for y in (194,250) for x in (287,329))
+    # the striped church, its gable toward us
+    b+=f'<clipPath id="g"><path d="M150 470V330L222 270L294 330V470Z"/></clipPath><g clip-path="url(#g)">'+R(150,262,144,210,W1)+''.join(R(150,270+k*24,144,12,D) for k in range(9))+'</g>'+A('M150 470V330L222 270L294 330V470Z','none',I,3.2,'stroke-linejoin="round"')+A('M138 338L222 266L306 338',s=I,w=13,e='stroke-linejoin="round" stroke-linecap="round"')+A('M138 338L222 266L306 338',s='#b8503f',w=7,e='stroke-linejoin="round" stroke-linecap="round"')
+    b+=C(222,330,17,W1,I,3)+C(222,330,10,I)+''.join(A(f'M222 330L{222+15*math.cos(k*math.pi/3):.1f} {330+15*math.sin(k*math.pi/3):.1f}',s=W1,w=2) for k in range(6))
+    b+=A('M198 470V416Q200 388 222 374Q244 388 246 416V470Z',W1,I,3)+A('M206 470V418Q208 396 222 385Q236 396 238 418V470Z','#8c3226',I,2.6)
+    # the older chapel of dark stone, and the arches of the terrace
+    b+=R(294,392,84,80,'#6d6a72',sw)+A('M288 394L300 368H372L384 394Z','#b8503f',I,3.2,'stroke-linejoin="round"')+A('M322 446V424a13 13 0 0 1 26 0V446Z',I)+''.join(A(f'M{x} {y}h{w}',s='#8b8790',w=3,e='stroke-linecap="round"') for x,y,w in ((302,408,18),(352,412,16),(302,436,12),(356,440,14),(304,460,20)))
+    b+=R(34,408,116,64,W1,sw)+R(28,400,122,10,'#e2cfa6',sw)+''.join(A(f'M{x} 472V438a11.500 13 0 0 1 23 0V472Z','#2d5f63',I,2.8) for x in (43,75,107))+R(28,470,362,12,'#e2cfa6',sw)
+    # the rock, in slanting slabs of light and shade
+    m,l,d,k_='#a08a75','#c9b496','#7a675a','#5f5049'; e='stroke-linejoin="round"'
+    b+=A('M20 482H398L414 512L404 536L436 566L428 596L460 640V700H-20V648L14 622L6 590L34 560L24 524Z',m,I,3.4,e)
+    for q,c in (('M20 482H92L70 520L88 546L40 590L58 622L20 660L-20 700V648L14 622L6 590L34 560L24 524Z',l),('M92 482H150L128 530L70 520Z',m),('M70 520L128 530L104 572L88 546Z',d),('M150 482H214L188 540L128 530Z',l),
+        ('M128 530L188 540L150 600L104 572Z',m),('M104 572L150 600L120 660L58 622L40 590L88 546Z',d),('M214 482H270L262 526L188 540Z',d),('M188 540L262 526L240 590L150 600Z',l),('M150 600L240 590L216 660L120 660Z',m),
+        ('M270 482H334L320 534L262 526Z',m),('M262 526L320 534L306 596L240 590Z',d),('M240 590L306 596L300 664L216 660Z',l),('M334 482H398L414 512L404 536L320 534Z',d),('M320 534L404 536L380 590L306 596Z',m),
+        ('M306 596L380 590L372 660L300 664Z',d),('M404 536L436 566L428 596L460 640V700H372V660L380 590Z',k_)): b+=A(q,c)
+    b+=''.join(A(t,s=I,w=2,e='stroke-linecap="round" opacity=".55"') for t in ('M100 492L84 512','M164 494L148 522','M226 496L214 524','M286 494L280 516','M352 494L342 522','M160 552L140 580','M212 552L196 580','M284 546L272 576','M350 548L336 580','M60 572L40 594','M100 600L84 620','M176 616L160 646','M262 608L252 644','M338 610L328 644','M412 572L402 600'))
+    b+=A('M20 482H398L414 512L404 536L436 566L428 596L460 640V700H-20V648L14 622L6 590L34 560L24 524Z','none',I,3.4,e)
+    for x,y,k in ((34,486,1),(168,488,.8),(372,488,1.05),(300,538,.75),(100,574,.7)): b+=G(f'translate({x} {y}) scale({k})',A('M-24 6Q-28 -8 -14 -9Q-10 -20 2 -16Q14 -20 17 -9Q30 -7 25 6Z','#4f7d57',I,2.8,e)+C(-9,-4,2.6,'#d9b04c')+C(5,-9,2.6,'#d9b04c')+C(15,-2,2.6,'#d9b04c'))
+    # the sea at its foot, and a boat
+    foam=lambda y,w:f'M-10 {y}'+''.join(f'q9 {-w} 18 0t18 0' for _ in range(14))
+    b+=A(foam(646,9)+f'V{H+10}H-10Z','#2d5f63',I,3.2)+A(foam(642,9),s=P,w=5,e='stroke-linecap="round"')
+    b+=G('translate(142 716) scale(.95)',f'<g stroke="{I}" stroke-width="4" stroke-linejoin="round">'+A('M4 0V-60',s=I,w=4)+A('M8 -58C36 -44 44 -24 46 -8H8z',P)+A('M-52 0H56L42 25H-38z','#d9b04c')+A('M-46 8H50L46 15H-42z','#22386a')+'</g>')
+    b+=''.join(A(f'M{x} {y}q8-7 16 0t16 0',s='#a9d2c5',w=3,e='stroke-linecap="round"') for x,y in ((26,690),(230,686),(330,676),(372,712),(268,730),(30,746),(210,756),(344,752),(392,664)))
+    out('portovenere',b,'#f8e6c6')
+for f in (boccadasse,facciata,jeans,mezzaro,ardesia,portovenere): f()

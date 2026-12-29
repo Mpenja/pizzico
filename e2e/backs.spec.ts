@@ -14,3 +14,6 @@ for (const [name, locale, width, height] of [['small', 'en-US', 360, 600], ['iph
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(2500); await ctx.setOffline(true); await page.reload(); expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--back'))).toContain('jeans');
   await page.getByRole('button', { name: /Options|Opzioni/ }).click(); await page.locator('[data-backs]').click(); await page.waitForTimeout(400); expect(await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.backs img')].every(i => i.complete && i.naturalWidth === 440))).toBe(true); expect(bad).toEqual([]); await ctx.close();
 });
+test('a back that is no longer offered gives way to the original', async ({ page }) => {
+  await page.goto('/'); await page.evaluate(() => localStorage.setItem('pizzico:settings', JSON.stringify({ back: 'focaccia' }))); await page.reload(); await page.getByRole('button', { name: 'Options' }).click(); await expect(page.locator('[data-backs]')).toContainText('Originale'); await page.locator('[data-backs]').click(); await expect(page.locator('[data-back=originale]')).toHaveAttribute('aria-checked', 'true');
+});

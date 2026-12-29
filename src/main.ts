@@ -30,6 +30,7 @@ const load = <T,>(k: string): T | null => { try { return JSON.parse(localStorage
 const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: play on without saving */ } };
 const got = load<Partial<Settings>>('pizzico:settings') ?? {};
 const set: Settings = { level: 'easy', sound: true, fast: false, tabs: true, open: true, back: 'originale', ...got, rules: { ...DEFAULT_RULES, ...got.rules } };
+if (!ALL.some(b => b.id === set.back)) set.back = 'originale'; // a back that is no longer offered
 const app = document.getElementById('app')!;
 let game: Saved | null = load<Saved>('pizzico:game');
 let run = 0;                 // changes whenever the table is left, so old animations stop
