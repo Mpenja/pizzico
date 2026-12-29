@@ -21,6 +21,7 @@ async function sound(p: Page) {
 async function playHand(p: Page, name: string, shots = true) {
   let turns = 0, dimmed = false, declared = false, no = 0;
   for (let i = 0; i < 9000; i++) {
+    const far = p.locator('[data-points]'); if (await far.count()) { await far.click(); continue; }
     if (await p.locator('.sheet.result').count()) return turns;
     const show = p.locator('.show'); if (shots && !declared && await show.count()) { declared = true; await p.waitForTimeout(350); if (await show.count()) await shot(p, `${name}-declare`); }
     const d = p.locator('[data-act=declare]'); if (await d.count()) { if (shots) await shot(p, `${name}-offer`); await d.click({ timeout: 1000 }).catch(() => {}); continue; }
@@ -45,6 +46,7 @@ for (const [name, width, height] of [['iphone', 393, 759], ['safari', 390, 664],
   await page.getByRole('button', { name: 'Play a match' }).click();
   expect(await playHand(page, name)).toBe(39); await page.waitForTimeout(300); await shot(page, `${name}-score`);
   const mazzo = await page.evaluate(() => { const r = (window as any).pizzico.game.result; return r[0].mazzo + r[1].mazzo; }); expect(mazzo).toBe(91);
+  await page.locator('[data-review]').click(); await expect(page.locator('.back')).toContainText('Next time', { timeout: 60_000 }); await page.waitForTimeout(300); await shot(page, `${name}-review`); await page.getByRole('button', { name: 'Done' }).click();
   await page.locator('[data-next]').click(); await page.waitForSelector(MINE, { timeout: 60_000 });
   // closed in the middle of a hand, it carries on where it was
   const before = await page.evaluate(() => localStorage.getItem('pizzico:game')); await page.reload(); await page.waitForTimeout(500); await shot(page, `${name}-continue`); await page.getByRole('button', { name: /Continue/ }).click(); await page.waitForSelector(MINE);

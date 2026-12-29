@@ -124,3 +124,24 @@ export function judge(s: State, rng: () => number = Math.random, ms = 500, max =
 export function choose(s: State, level: Level, rng: () => number = Math.random, ms = 500, max = 400): Card {
   return level === 'easy' ? easy(s, rng) : judge(s, rng, ms, max)[0]!.card;
 }
+
+export interface Compared { best: Card; /** How many points better the best card was, on average. */ loss: number; /** How sure that is: the margin of error. */ error: number; /** Worked out exactly, not estimated. */ exact: boolean }
+/** Compares a card that was played with the best one, using only what the player could know then. `n` is how many deals to imagine. */
+export function compare(s: State, played: Card, rng: () => number = Math.random, n = 40, ms = 1500): Compared {
+  const me = s.turn, all = choices(s, me); if (!all.includes(played)) all.push(played);
+  if (all.length === 1) return { best: played, loss: 0, error: 0, exact: true };
+  if (!s.stock.length) {
+    const g = guess(s, me, rng), r = solve(g, ms);
+    if (r) {
+      const t = copy(g); play(t, played); const gained = lead(t, me) - lead(g, me);
+      const rest = t.phase === 'play' ? solve(t, ms) : { value: 0 };
+      if (rest) { const v = gained + (t.phase === 'play' && t.turn !== me ? -rest.value : rest.value), loss = r.value - v; return { best: loss > 0 ? r.card : played, loss, error: 0, exact: true }; }
+    }
+  }
+  const got = all.map(() => [] as number[]);
+  for (let i = 0; i < n; i++) { const g = guess(s, me, rng); all.forEach((c, k) => { const t = copy(g); play(t, c); got[k]!.push(finish(t, me)); }); }
+  const mean = got.map(l => l.reduce((a, b) => a + b, 0) / n), p = all.indexOf(played), b = mean.indexOf(Math.max(...mean));
+  if (b === p) return { best: played, loss: 0, error: 0, exact: false };
+  const d = got[b]!.map((x, i) => x - got[p]![i]!), m = mean[b]! - mean[p]!, sd = Math.sqrt(d.reduce((a, x) => a + (x - m) ** 2, 0) / (n - 1));
+  return { best: all[b]!, loss: m, error: 2 * sd / Math.sqrt(n), exact: false };
+}

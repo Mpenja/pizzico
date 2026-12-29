@@ -31,6 +31,7 @@ test('the guided first hand gives each piece of advice once, and plays to the en
   await page.setViewportSize({ width: 390, height: 664 }); await page.goto('/#test'); await page.getByRole('button', { name: 'Options' }).click(); await page.getByRole('switch', { name: /Faster/ }).click(); await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Learn to play' }).click(); await page.getByRole('button', { name: /guided first hand/ }).click(); const tips: string[] = []; let seen = false;
   for (let i = 0; i < 6000 && !(await page.locator('.sheet.result').count()); i++) {
+    const far = page.locator('[data-points]'); if (await far.count()) { await far.click(); continue; }
     const t = page.locator('.tip'); if (await t.count()) { tips.push(await t.locator('b').innerText()); await page.waitForTimeout(330); await shot(page, `G-tip${tips.length}`); await t.getByRole('button').click(); continue; }
     const d = page.locator('[data-act=declare]'); if (await d.count()) { await d.click({ timeout: 900 }).catch(() => {}); continue; }
     const c = page.locator(`${MINE}:not(.dim)`); if (!(await c.count())) { await page.waitForTimeout(30); continue; }

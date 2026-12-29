@@ -9,18 +9,21 @@ import {
   type Card, type HandScore, type Meld, type Rules, type Seat, type State, DEFAULT_RULES, MATTO, card, cardId, declare, extraHand, finishHand, isTrump, legalNow, matchWinner, melds, newMatch,
   play, points, rank, secondWins, startHand, suitIx, trumpNo,
 } from './engine';
+import { farewell } from './farewell';
 import { harbor } from './harbor';
 import { learned, lessons } from './learn';
 import { LESSONS } from './lessons';
 import { meet } from './meet';
 import { reason } from './reason';
 import { setSound, sfx, unlock } from './sound';
-import { think } from './think';
+import { ADVICE as TRY, type Log, type Review, begin } from './review';
+import { lookBack, think } from './think';
 import { type Kid, ONE, SUIT, cap, h, icon, img, meldName, nameOf, pts, svg, tabOf, the } from './ui';
 import { BUILT, check, keepFresh, renew, wasAtTable } from './update';
 
 interface Settings { level: Level; rules: Rules; sound: boolean; fast: boolean; tabs: boolean; open: boolean }
-interface Saved { s: State; opening: boolean; result: [HandScore, HandScore] | null; level: Level; /** the advice already given in a guided hand */ coach?: string[] }
+interface Saved { s: State; opening: boolean; result: [HandScore, HandScore] | null; level: Level; /** the advice already given in a guided hand */ coach?: string[];
+  /** how the hand went, so that it can be looked back on, and what was found */ log?: Log; review?: Review; /** the ending has been shown */ ended?: boolean }
 const load = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') as T; } catch { return null; } };
 const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: play on without saving */ } };
 const got = load<Partial<Settings>>('pizzico:settings') ?? {};
@@ -146,7 +149,7 @@ function table() {
     e.addEventListener('keydown', k => { if ((k.key === 'Enter' || k.key === ' ') && e.classList.contains('mine')) { k.preventDefault(); tap(c); } });
     board.append(e); return e;
   });
-  if (game!.opening) void dealIn(); else { layout(); if (game!.result) results(); else void loop(); }
+  if (game!.opening) void dealIn(); else { layout(); if (game!.result) finale(); else void loop(); }
 }
 /** The Matto, the trumps, then coins, cups, swords and batons, each from low to high. */
 const order = (c: Card) => (c === MATTO ? -200 : isTrump(c) ? c - 100 : c);
@@ -237,7 +240,7 @@ async function askHint() {
 
 const STEP = 45;
 async function dealIn() {
-  const me = run, s = game!.s, real = { hands: s.hands, stock: s.stock }; busy = true;
+  const me = run, s = game!.s, real = { hands: s.hands, stock: s.stock }; busy = true; game!.log = begin(s); delete game!.review;
   message(s.dealer === ME ? 'You deal' : 'The computer deals', s.dealer === ME ? 'The computer leads first.' : 'You lead first.');
   // draws the full pack without leaving it in the game, so that a save at any moment holds the real deal
   Object.assign(s, { stock: [...s.hands[0], ...s.hands[1], ...s.stock], hands: [[], []] }); layout(); Object.assign(s, real);
@@ -253,7 +256,7 @@ async function loop() {
   for (;;) {
     const s = game!.s; sel = hint = -1;
     if (s.phase !== 'play') return endHand();
-    if (s.led < 0) for (const m of melds(s, IT)) { busy = true; if (!melds(s, IT).some(x => x.kind === m.kind && x.cards.join() === m.cards.join())) continue; declare(s, IT, m); save(); await announce('The computer', m); if (me !== run) return; }
+    if (s.led < 0) for (const m of melds(s, IT)) { busy = true; if (!melds(s, IT).some(x => x.kind === m.kind && x.cards.join() === m.cards.join())) continue; declare(s, IT, m); note(IT, m); save(); await announce('The computer', m); if (me !== run) return; }
     const offer = s.led < 0 && melds(s, ME).some(m => !skipped.includes(`|${m.kind}${m.cards.join()}|`));
     if (s.turn === ME) { busy = false; layout(); tell(); advise(); return; }
     if (offer) { busy = false; tell(); busy = true; layout(); return; } // the computer waits to lead until you have answered
@@ -295,12 +298,13 @@ async function announce(who: string, m: Meld) {
   const e = h('div', { class: 'show', role: 'status' }, h('b', {}, meldName(m)), h('div', { class: m.cards.length > 5 ? 'many' : '' }, ...sorted(m.cards).map(c => img(cardId(c), nameOf(c)))), h('span', {}, `${who}: ${pts(m.gain)}`)); board.append(e);
   message(`${who} declared`, `${meldName(m)}, ${pts(m.gain)}`, 'gold'); await wait(who === 'You' ? 1500 : 2300); e.remove();
 }
-async function declareMine(m: Meld) { const me = run; busy = true; declare(game!.s, ME, m); save(); await announce('You', m); if (me === run) void loop(); }
+const note = (by: Seat, m: Meld) => game!.log?.acts.push({ by, kind: m.kind, cards: m.cards.slice() });
+async function declareMine(m: Meld) { const me = run; busy = true; declare(game!.s, ME, m); note(ME, m); save(); await announce('You', m); if (me === run) void loop(); }
 
 /** Plays a card and shows the trick, the draw and what changed hands. Says whether the game may go on. */
 async function turn(c: Card): Promise<boolean> {
   const me = run, s = game!.s, p = s.turn; busy = true; sel = hint = -1;
-  const r = play(s, c); onTable[p === ME ? 1 : 0] = c; if (r?.drew) coming = r.drew; save();
+  game!.log?.acts.push(c); const r = play(s, c); onTable[p === ME ? 1 : 0] = c; if (r?.drew) coming = r.drew; save();
   layout(); sfx.card(); if (!r) { if (p === ME) message('The computer’s turn'); await wait(p === ME ? 380 : 320); return me === run; }
   skipped = '';
   const won = r.winner === ME, value = 1 + r.cards.reduce((a, x) => a + (x === MATTO ? 0 : points(x)), 0), fool = r.cards.includes(MATTO);
@@ -319,7 +323,24 @@ async function turn(c: Card): Promise<boolean> {
 }
 
 async function endHand() {
-  const me = run; busy = true; layout(); game!.result = finishHand(game!.s); save(); message('The hand is over'); await wait(600); if (me === run) results();
+  const me = run; busy = true; layout(); game!.result = finishHand(game!.s); save(); message('The hand is over'); await wait(600); if (me === run) finale();
+}
+/** The harbor, once, when a match is decided. Then the points. */
+function finale() {
+  const g = game!, w = matchWinner(g.s); if (g.s.phase !== 'matchOver' || w === -1 || g.ended) return results();
+  const e = farewell(w === ME, g.s.totals[ME], g.s.totals[IT], () => { g.ended = true; save(); e.remove(); results(); });
+  app.append(e); if (w === ME) sfx.sweep(); (e.querySelector('[data-points]') as HTMLElement).focus({ preventScroll: true });
+}
+/** One thing that cost points in this hand, judged only by what you could see, and one thing to try. */
+async function reviewSheet() {
+  const g = game!, me = run, bar = h('i'), body = h('div', { class: 'back' }, h('p', { 'aria-live': 'polite' }, 'Going through your cards, one trick at a time.'), h('div', { class: 'load' }, bar)), e = sheet('Looking back', body);
+  g.review ??= await lookBack(g.log!, x => { bar.style.width = `${Math.round(x * 100)}%`; }); if (me !== run || !e.isConnected) return; save();
+  const v = g.review, pc = (c: Card, label: string, cls = '') => h('div', { class: `rc ${cls}` }, img(cardId(c), nameOf(c)), h('small', {}, label)), n = Math.max(1, Math.round(v.loss));
+  const cost = v.exact ? `It cost ${pts(n)}. With the stock empty, that can be worked out exactly.` : `It cost about ${pts(n)} on average, as far as anyone could tell at that moment.`;
+  body.replaceChildren(...(v.missed ? [H('A combination got away'), h('div', { class: `rcs${v.missed.length > 5 ? ' many' : ''}` }, ...sorted(v.missed).map(c => pc(c, ''))), P(`You were holding these in trick ${v.trick} and could have declared them for ${pts(v.loss)}.`)]
+    : v.trick ? [H(`Trick ${v.trick}`), P(v.led < 0 ? 'It was your lead.' : v.led === MATTO ? 'The computer led the Matto.' : `The computer led ${the(v.led)}.`), h('div', { class: 'rcs' }, v.led >= 0 ? pc(v.led, 'Led') : null, pc(v.played, 'You played'), pc(v.best, 'Better', 'best')), P(cost)]
+    : [H('Nothing to regret'), P('No single card cost you anything worth mentioning.'), v.proud ? P(`Your best trick was number ${v.proud.trick}, worth ${pts(v.proud.worth)}.`) : null, v.proud ? h('div', { class: 'rcs' }, ...v.proud.cards.map(c => pc(c, ''))) : null]).filter((x): x is HTMLElement => !!x),
+    H('Next time'), P(TRY[v.lesson]), h('p', { class: 'fine' }, `${v.good} of your ${v.of} choices were as good as any. Each one is judged only by what you could see when you made it.`));
 }
 function results() {
   const g0 = game!, learnedHand = () => { game = { s: newMatch(set.rules, Math.random), opening: true, result: null, level: set.level }; save(); table(); };
@@ -331,9 +352,8 @@ function results() {
     over && w === -1 && !g0.coach && P('The match is level. One more hand decides it.'),
     g0.coach && over && P('That was your first hand of tarocchi a pizzico. A real match is two hands, so each of you deals once.'),
     h('table', {}, h('thead', {}, h('tr', {}, h('td'), h('th', { scope: 'col' }, 'You'), h('th', { scope: 'col' }, 'Computer'))), h('tbody', {}, row('Tricks', a.tricks, b.tricks), row('Card points', a.cards, b.cards), row('Combinations', a.melds, b.melds), (a.ultimo || b.ultimo) ? row('Bagatto ultimo', a.ultimo, b.ultimo) : null, row('This hand', a.total, b.total, 'sum'), !one && row('Match', s.totals[0], s.totals[1], 'sum'))),
-    h('div', { class: 'acts' }, h('button', { class: 'big red', 'data-next': '1', on: next }, g0.coach && over ? 'Play a match' : over ? (w === -1 ? 'Play the decider' : 'New match') : 'Next hand'), h('button', { class: 'big paper', on: home }, 'Back to the title')));
-  if (over) { if (w === ME) sfx.sweep(); }
-  app.append(e); (e.querySelector('[data-next]') as HTMLElement).focus({ preventScroll: true });
+    h('div', { class: 'acts' }, g0.log?.acts.length ? h('button', { class: 'big paper', 'data-review': '1', on: () => void reviewSheet() }, 'Look back at the hand') : null, h('button', { class: 'big red', 'data-next': '1', on: next }, g0.coach && over ? 'Play a match' : over ? (w === -1 ? 'Play the decider' : 'New match') : 'Next hand'), h('button', { class: 'big paper', on: home }, 'Back to the title')));
+    app.append(e); (e.querySelector('[data-next]') as HTMLElement).focus({ preventScroll: true });
 }
 
 addEventListener('resize', () => { if (screen === 'table') layout(); });
