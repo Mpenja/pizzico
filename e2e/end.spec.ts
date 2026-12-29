@@ -4,7 +4,7 @@ const MINE = '.card.mine:not(.wait)';
 /** One card left to play, in a match that this trick decides. */
 async function lastTrick(p: Page, win: boolean) {
   await p.goto('/#test'); await p.getByRole('button', { name: 'Options' }).click(); await p.getByRole('switch', { name: /Faster/ }).click(); await p.getByRole('button', { name: 'Done' }).click();
-  await p.getByRole('button', { name: 'Play a match' }).click(); await p.waitForSelector(MINE, { timeout: 60_000 });
+  await p.getByRole('button', { name: 'Play a match' }).click(); await p.locator(`${MINE}, [data-act=declare]`).first().waitFor({ timeout: 60_000 }); // a combination may be on offer first
   await p.evaluate(win => { const c = (window as any).pizzico, s = c.game.s, rest = [...Array(78).keys()].filter(x => x !== 13 && x !== 0); c.home(); Object.assign(s, { handNo: 2, turn: 0, leader: 0, led: -1, stock: [], hands: [[13], [0]], open: [[], [0]], tricks: win ? [25, 13] : [13, 25], piles: win ? [rest, []] : [[], rest], totals: win ? [60, 48] : [48, 60], mayDeclare: false, melds: [0, 0] }); s.matto = { by: 0, settled: true, since: [] }; c.table(); }, win);
   await p.waitForTimeout(500); const c = p.locator('[data-card=d14]'); await c.click(); await c.click(); await expect(p.locator('.farewell')).toBeVisible({ timeout: 10_000 });
 }

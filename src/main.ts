@@ -50,8 +50,8 @@ function home() {
     h('div', { class: 'view' }, svg(harbor), fan),
     h('div', { class: 'sea' },
       seg<Level>('Computer', [['Easy', 'easy'], ['Hard', 'hard']], set.level, v => { set.level = v; if (game) { game.level = v; save(); } }),
-      live && h('button', { class: 'big red', on: () => { unlock(); table(); } }, 'Continue', h('small', {}, `Hand ${live.s.handNo}, you ${live.s.totals[0]}, computer ${live.s.totals[1]}`)),
-      h('div', { class: 'two' }, h('button', { class: `big ${fresh ? 'red' : 'paper'}`, on: learn }, 'Learn to play'), h('button', { class: `big ${live || fresh ? 'paper' : 'red'}`, on: start }, live ? 'New match' : 'Play a match')),
+      live && h('button', { class: 'big main', on: () => { unlock(); table(); } }, 'Continue', h('small', {}, `Hand ${live.s.handNo}, you ${live.s.totals[0]}, computer ${live.s.totals[1]}`)),
+      h('div', { class: 'two' }, h('button', { class: `big ${fresh ? 'main' : 'paper'}`, on: learn }, 'Learn to play'), h('button', { class: `big ${live || fresh ? 'paper' : 'main'}`, on: start }, live ? 'New match' : 'Play a match')),
       h('nav', {}, h('button', { on: cards, 'aria-label': 'Meet the cards' }, 'The cards'), h('button', { on: rules }, 'How to play'), h('button', { on: options }, 'Options'), h('button', { on: credits }, 'Credits')))));
 }
 function cards() { run++; screen = 'learn'; meet(app, home); }
@@ -281,7 +281,7 @@ function advise() {
   const g = game!; if (!g.coach || document.querySelector('.tip')) return;
   const a = ADVICE.find(([id, when]) => !g.coach!.includes(id) && when(g.s)); if (!a) return;
   g.coach.push(a[0]); save();
-  const e = h('div', { class: 'tip' }, h('div', { role: 'dialog', 'aria-label': a[2] }, h('b', {}, a[2]), h('p', {}, a[3]), h('button', { class: 'big red', on: () => e.remove() }, 'Got it')));
+  const e = h('div', { class: 'tip' }, h('div', { role: 'dialog', 'aria-label': a[2] }, h('b', {}, a[2]), h('p', {}, a[3]), h('button', { class: 'big main', on: () => e.remove() }, 'Got it')));
   board.append(e); (e.querySelector('button') as HTMLElement).focus({ preventScroll: true });
 }
 /** Every card in the pack, by where you know it to be. */
@@ -352,7 +352,7 @@ function results() {
     over && w === -1 && !g0.coach && P('The match is level. One more hand decides it.'),
     g0.coach && over && P('That was your first hand of tarocchi a pizzico. A real match is two hands, so each of you deals once.'),
     h('table', {}, h('thead', {}, h('tr', {}, h('td'), h('th', { scope: 'col' }, 'You'), h('th', { scope: 'col' }, 'Computer'))), h('tbody', {}, row('Tricks', a.tricks, b.tricks), row('Card points', a.cards, b.cards), row('Combinations', a.melds, b.melds), (a.ultimo || b.ultimo) ? row('Bagatto ultimo', a.ultimo, b.ultimo) : null, row('This hand', a.total, b.total, 'sum'), !one && row('Match', s.totals[0], s.totals[1], 'sum'))),
-    h('div', { class: 'acts' }, g0.log?.acts.length ? h('button', { class: 'big paper', 'data-review': '1', on: () => void reviewSheet() }, 'Look back at the hand') : null, h('button', { class: 'big red', 'data-next': '1', on: next }, g0.coach && over ? 'Play a match' : over ? (w === -1 ? 'Play the decider' : 'New match') : 'Next hand'), h('button', { class: 'big paper', on: home }, 'Back to the title')));
+    h('div', { class: 'acts' }, g0.log?.acts.length ? h('button', { class: 'big paper', 'data-review': '1', on: () => void reviewSheet() }, 'Look back at the hand') : null, h('button', { class: 'big main', 'data-next': '1', on: next }, g0.coach && over ? 'Play a match' : over ? (w === -1 ? 'Play the decider' : 'New match') : 'Next hand'), h('button', { class: 'big paper', on: home }, 'Back to the title')));
     app.append(e); (e.querySelector('[data-next]') as HTMLElement).focus({ preventScroll: true });
 }
 

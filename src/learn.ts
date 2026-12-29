@@ -15,14 +15,14 @@ export function lessons(app: HTMLElement, leave: () => void, firstHand: () => vo
     app.replaceChildren(h('main', { class: 'school' }, bar('Learn to play', leave, 'Back to the title'),
       h('p', { class: 'lead' }, 'Seven short lessons, then a guided first hand.'),
       h('ol', { class: 'list' }, ...LESSONS.map((l, i) => h('li', {}, h('button', { class: i === next ? 'next' : '', on: () => { unlock(); open(i, 0); } }, h('i', { 'aria-hidden': 'true' }, done.includes(l.id) ? '✓' : String(i + 1)), h('span', {}, h('b', {}, l.name), h('small', {}, l.about + (done.includes(l.id) ? '. Done' : ''))))))),
-      h('button', { class: `big ${next < 0 ? 'red' : 'paper'}`, on: () => { unlock(); firstHand(); } }, 'Play a guided first hand')));
+      h('button', { class: `big ${next < 0 ? 'main' : 'paper'}`, on: () => { unlock(); firstHand(); } }, 'Play a guided first hand')));
   };
   const bar = (title: string, on: () => void, label: string) => h('div', { class: 'bar' }, h('button', { 'aria-label': label, on }, icon('M15 5l-7 7 7 7')), h('div', { class: 'total' }, h('span', { class: 'fell' }, title)));
   const open = (i: number, j: number) => {
     const l = LESSONS[i]!, s = l.steps[j]!, last = j === l.steps.length - 1, found = new Set<string>();
     const onward = () => { if (!last) return open(i, j + 1); keep(l.id); if (i < LESSONS.length - 1) open(i + 1, 0); else firstHand(); };
     const back = () => (j ? open(i, j - 1) : menu());
-    const say = h('div', { class: 'say', 'aria-live': 'polite' }), go = h('button', { class: 'big red', 'data-go': '1', on: onward }, !last ? 'Next' : i < LESSONS.length - 1 ? `Next: ${LESSONS[i + 1]!.name}` : 'Play my first hand') as HTMLButtonElement;
+    const say = h('div', { class: 'say', 'aria-live': 'polite' }), go = h('button', { class: 'big main', 'data-go': '1', on: onward }, !last ? 'Next' : i < LESSONS.length - 1 ? `Next: ${LESSONS[i + 1]!.name}` : 'Play my first hand') as HTMLButtonElement;
     const slot = h('div', { class: 'pc slot2' }, 'Your card'), table = s.led ? h('div', { class: 'duel' }, h('div', { class: 'pc' }, ...face(s.led, false)), slot) : null;
     const tell = (big: string, small: string, tone = '') => { say.className = `say ${tone}`; say.replaceChildren(h('div', {}, h('b', {}, big), h('span', {}, small))); };
     const tap = (id: string, b: HTMLElement, a: NonNullable<Step['ask']>) => {

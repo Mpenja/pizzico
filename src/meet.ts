@@ -33,7 +33,7 @@ export function meet(app: HTMLElement, leave: () => void) {
   const rich = (t: string) => t.split(/(\{[^}]+\})/).filter(Boolean).map((x): Kid => { if (x[0] !== '{') return x; const w = x.slice(1, -1); return h('button', { class: 'term', on: () => term(w) }, w); });
   const term = (w: string) => {
     document.querySelector('.gloss')?.remove(); const from = document.activeElement as HTMLElement | null, close = () => { g.remove(); from?.focus({ preventScroll: true }); };
-    const g = h('div', { class: 'gloss' }, h('div', { role: 'dialog', 'aria-label': w }, h('b', {}, cap(w)), h('p', {}, TERMS[w]!), h('button', { class: 'big red', on: close }, 'Close'))); g.addEventListener('click', e => { if (e.target === g) close(); });
+    const g = h('div', { class: 'gloss' }, h('div', { role: 'dialog', 'aria-label': w }, h('b', {}, cap(w)), h('p', {}, TERMS[w]!), h('button', { class: 'big main', on: close }, 'Close'))); g.addEventListener('click', e => { if (e.target === g) close(); });
     app.append(g); (g.querySelector('button') as HTMLElement).focus({ preventScroll: true });
   };
   const sources = (l: Src[]) => h('footer', { class: 'src' }, h('b', {}, l.length > 1 ? 'Sources' : 'Source'), ...l.map(s => h('a', { href: SOURCES[s][1], target: '_blank', rel: 'noopener' }, SOURCES[s][0])));
@@ -50,7 +50,7 @@ export function meet(app: HTMLElement, leave: () => void) {
     page('story', t.name, gallery, 'Back to the cards', ...t.parts.map((p): Kid => 'p' in p ? h('p', {}, ...rich(p.p))
       : 'show' in p ? h('figure', { class: `row3 n${p.show.length}` }, h('div', {}, ...p.show.map(i => thumb(card(i), here))), p.note ? h('figcaption', {}, p.note) : null)
       : 'compare' in p ? h('figure', { class: 'row3 n2' }, h('div', {}, ...(['original', 'large'] as const).map(k => h('div', {}, picture(p.compare, k), h('small', {}, k === 'large' ? 'Restored' : 'Original')))))
-      : h('div', { class: 'grid hunt' }, ...HIDDEN.map(i => thumb(card(i), here)))), sources(t.src), next ? h('button', { class: 'big red', on: () => story(next.id) }, `Next: ${next.name}`) : h('button', { class: 'big red', on: gallery }, 'See all the cards'));
+      : h('div', { class: 'grid hunt' }, ...HIDDEN.map(i => thumb(card(i), here)))), sources(t.src), next ? h('button', { class: 'big main', on: () => story(next.id) }, `Next: ${next.name}`) : h('button', { class: 'big main', on: gallery }, 'See all the cards'));
   };
   /** The small picture is always there. The large one, and the original, are fetched the first time and kept. */
   function picture(id: string, kind: 'large' | 'original') {

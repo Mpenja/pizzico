@@ -34,7 +34,7 @@ ${win ? '' : '<g class="fog" fill="#c9cfd8"><ellipse class="f1" cx="120" cy="420
 </svg>`;
 }
 export function farewell(win: boolean, mine: number, its: number, on: () => void): HTMLElement {
-  const title = win ? 'Hai vinto!' : 'Hai perso', go = h('button', { class: `big ${win ? 'red' : 'paper'}`, 'data-points': '1', on }, 'See the points');
+  const title = win ? 'Hai vinto!' : 'Hai perso', go = h('button', { class: `big ${win ? 'main' : 'paper'}`, 'data-points': '1', on }, 'See the points');
   const e = h('section', { class: `farewell ${win ? 'won' : 'lost'}`, role: 'dialog', 'aria-label': win ? 'You win' : 'The computer wins' }, svg(scene(win)),
     h('div', { class: 'words' }, h('h1', { lang: 'it' }, title), h('p', {}, win ? `You win, ${mine} to ${its}.` : `The computer wins, ${its} to ${mine}.`), h('p', { class: 'fair' }, win ? 'The boats are home.' : 'The boats are still out. Tomorrow is another day.')), go);
   return e;
