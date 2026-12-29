@@ -1,4 +1,4 @@
-// The backs of the cards: the 1865 one in several inks, some made from the pack's own pictures, and some about Genoa and Liguria. Made by tools/backs*.py.
+// The backs of the cards: the 1865 one in several inks, some made from the pack's own pictures, and some about Genoa, Liguria and the Cinque Terre. Made by tools/backs*.py.
 import { tr } from './lang';
 export interface Back { id: string; name: string; note: string }
 export const BACKS: { name: string; backs: Back[] }[] = [
@@ -23,6 +23,13 @@ export const BACKS: { name: string; backs: Back[] }[] = [
     { id: 'mezzaro', name: 'Mezzaro', note: tr('The big flowered shawl of Genoa, printed with wooden blocks like these cards. Its favorite picture was a great tree.', 'Il grande scialle fiorito di Genova, stampato con matrici di legno come queste carte. Il motivo preferito era un grande albero.') },
     { id: 'ardesia', name: 'Ardesia', note: tr('Slate, the dark stone of Ligurian roofs.', 'La pietra scura dei tetti liguri.') },
     { id: 'portovenere', name: 'Portovenere', note: tr('The striped church of San Pietro, on its rock near La Spezia. The Genoese built it in the 1200s.', 'La chiesa a fasce di San Pietro, sulla sua roccia vicino alla Spezia. La costruirono i genovesi nel Duecento.') } ] },
+  { name: tr('Cinque Terre and Levanto', 'Cinque Terre e Levanto'), backs: [
+    { id: 'monterosso', name: 'Monterosso', note: tr('The village with the big beach, seen from the air.', 'Il paese con la spiaggia grande, visto dall’alto.') },
+    { id: 'vernazza', name: 'Vernazza', note: tr('The castle, the harbor, and the bell tower of Santa Margherita.', 'Il castello, il porticciolo e il campanile di Santa Margherita.') },
+    { id: 'corniglia', name: 'Corniglia', note: tr('The only one of the five that isn’t on the water. From the station, a zigzag of nearly 400 steps climbs to it.', 'L’unico dei cinque che non è sul mare. Dalla stazione ci si arriva con una scalinata a zigzag di quasi 400 gradini.') },
+    { id: 'manarola', name: 'Manarola', note: tr('At Christmas its hill fills with figures made of lights, a tradition begun in 1961 by Mario Andreoli, a railwayman.', 'A Natale la collina si riempie di figure fatte di luci, una tradizione iniziata nel 1961 dal ferroviere Mario Andreoli.') },
+    { id: 'riomaggiore', name: 'Riomaggiore', note: tr('Tall houses down a narrow valley, and boats pulled up on the ramp.', 'Case alte lungo una valle stretta, e le barche tirate in secca sulla rampa.') },
+    { id: 'levanto', name: 'Levanto', note: tr('The rose window of Sant’Andrea, set in white marble and green local stone.', 'Il rosone di Sant’Andrea, fra marmo bianco e pietra verde del posto.') } ] },
 ];
 export const ALL = BACKS.flatMap(g => g.backs);
 export const backUrl = (id: string) => new URL(`${import.meta.env.BASE_URL}${id === 'originale' ? 'cards/back' : `backs/${id}`}.webp`, document.baseURI).href;

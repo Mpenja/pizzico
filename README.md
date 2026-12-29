@@ -18,7 +18,7 @@ Cards: F. F. Solesio, Genoa, 1865. Scans: Bibliothèque nationale de France, via
 
 ## Card backs
 
-Eighteen, chosen in Options. `tools/backs.py` makes the re-inked 1865 backs and the ones built from the cards; `tools/backs_liguria.py` and `tools/backs_paint.mjs` make the ones about Genoa and Liguria.
+Twenty-four, chosen in Options. `tools/backs.py` makes the re-inked 1865 backs and the ones built from the cards; `tools/backs_liguria.py` and `tools/backs_paint.mjs` make the ones about Genoa, Liguria and the Cinque Terre.
 
 ## In italiano
 
