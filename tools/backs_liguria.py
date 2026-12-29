@@ -1,4 +1,4 @@
-"""Card backs, part two: twelve drawn for this app, about Genoa, Liguria, the Cinque Terre and Levanto. Writes SVG; a browser paints them (see backs_paint.sh)."""
+"""Card backs, part two: eighteen drawn for this app, all about Liguria. Writes SVG; a browser paints them (see backs_paint.sh)."""
 import sys,math,random
 OUT=sys.argv[1]; I='#1b2a4a'; P='#f3ead3'; W,H=440,770
 def out(n,b,bg): open(f'{OUT}/{n}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="{bg}"/>{b}</svg>')
@@ -261,4 +261,159 @@ def levanto():
     fr=R(0,-4,W,42,'#e2d7bb',f'stroke="{I}" stroke-width="3"')+''.join(A(f'M{-4+k*32} 38V58a16 16 0 0 1 32 0V38Z','#e2d7bb') for k in range(0))
     fr+=A('M-4 38V66'+''.join(f'h6a10 14 0 0 1 20 0h6' for _ in range(14))+'V38Z','#f1ead8',I,3,ST)+''.join(A(f'M{12+k*44} 17l10 -10 10 10-10 10z',('#c9774f',g)[k%2],I,2) for k in range(10))
     out('levanto',b+fr+G(f'rotate(180 {cx} {cy})',fr),w_)
-for f in (boccadasse,facciata,jeans,mezzaro,ardesia,portovenere,monterosso,vernazza,corniglia,manarola,riomaggiore,levanto): f()
+# ───────── along the whole coast: Genova, Camogli and Portofino, then Cervo, Sanremo and Dolceacqua in the west ─────────
+sky=lambda *cs:''.join(R(0,y,W,h,c) for y,h,c in cs); stk=lambda w=3:f'stroke="{I}" stroke-width="{w}" stroke-linejoin="round"'
+def genova():
+    rnd=random.Random(12); b=sky((0,110,'#d97f5c'),(110,100,'#e59a72'),(210,100,'#efb685'),(310,300,'#f7d9a8'))+C(334,232,46,'#fbeccb')
+    # the city, climbing its hills round the port
+    b+=A('M-4 330Q80 250 190 282T444 232V620H-4Z','#8fa58a',I,3)
+    for r,(y,k) in enumerate(((322,.62),(366,.74),(418,.88),(476,1))):
+        x=-8
+        while x<444:
+            w=rnd.uniform(26,42)*k; h=rnd.uniform(44,74)*k; yy=y+rnd.uniform(-10,10)*k-(14*k if x>280 else 0); b+=house(x,yy,w,170,rnd.choice(PAL),2 if w>28 else 1,26*k+4,None,'#8c3226',8*k+2,I,None,2.4); x+=w
+    b+=R(330,300,30,60,'#d8c9a6',stk())+A('M324 302Q326 276 345 268Q364 276 366 302Z','#4f8a78',I,3)+A('M345 268V252',s=I,w=3)
+    b+=R(0,560,W,24,'#cdbb95',stk())+R(0,584,W,190,SEA)
+    # the rock and the Lanterna, one square tower standing on another
+    b+=A('M-4 640L20 596L58 586L74 566H214L228 590L262 604L276 648L300 690V750H-4Z','#a08a75',I,3.2,ST)+A('M-4 640L20 596L58 586L74 566H112L96 610L118 650L104 690V750H-4Z','#c9b496')+A('M214 566L228 590L262 604L276 648L300 690V750H214V690L232 646L204 610Z','#7a675a')+A('M-4 640L20 596L58 586L74 566H214L228 590L262 604L276 648L300 690','none',I,3.2,ST)
+    b+=R(84,520,120,48,'#d3c5a8',stk())+''.join(A(f'M{x} 568V548a9 10 0 0 1 18 0V568Z',I) for x in (98,135,172))
+    b+=A('M98 520L106 304H182L190 520Z','#efe4c6',I,3.4)+A('M160 306H180L188 518H164Z','#cdbb95')+A('M98 520L106 304H182L190 520Z','none',I,3.4)
+    b+=R(94,286,100,18,'#e2d7bb',stk())+''.join(R(97+k*13.2,276,8,11,'#efe4c6',stk(2.4)) for k in range(8))+''.join(R(100+k*11,304,6,8,'#cdbb95',stk(2)) for k in range(8))
+    b+=A('M112 286L118 142H170L176 286Z','#efe4c6',I,3.4)+A('M154 144H168L174 284H157Z','#cdbb95')+A('M112 286L118 142H170L176 286Z','none',I,3.4)+R(108,126,72,16,'#e2d7bb',stk())+''.join(R(110.500+k*12.400,117,7.5,10,'#efe4c6',stk(2.4)) for k in range(6))
+    b+=A('M144 82L-20 20V-20H60ZM144 82L460 6V96Z','#fff3c4','none',0,'opacity=".5"')+R(126,96,36,21,'#e2d7bb',stk())+R(129,66,30,30,'#ffe27a',stk())+A('M139 66V96M149 66V96',s=I,w=2.2)+A('M124 67Q128 46 144 42Q160 46 164 67Z','#4f8a78',I,3)+A('M144 42V24',s=I,w=3)
+    b+=A('M120 344H168V384Q166 412 144 422Q122 412 120 384Z',P,I,3)+R(139,346,10,72,'#b23a2c')+R(122,372,44,10,'#b23a2c')+A('M120 344H168V384Q166 412 144 422Q122 412 120 384Z','none',I,3)
+    b+=''.join(R(x,y,8,18,I,'rx="4"') for x,y in ((140,176),(140,226),(140,452),(140,484)))
+    # a galleon coming in under the cross of Saint George
+    sh=A('M-86 0Q-78 40 -52 48H58Q80 36 92 -14L64 -6H-58Z','#8a5a38',I,4,ST)+A('M-80 14H82M-72 28H76',s='#d9b04c',w=4)+''.join(R(x,16,9,8,I) for x in (-52,-28,-4,20,44))+A('M-48 -2V-112M4 -4V-140M52 -6V-104',s=I,w=5)+A('M-86 0L-128 -34',s=I,w=4)
+    sail=lambda x,y,w,h:A(f'M{x-w} {y}H{x+w}Q{x+w+9} {y+h/2} {x+w-2} {y+h}Q{x} {y+h-9} {x-w+2} {y+h}Q{x-w+11} {y+h/2} {x-w} {y}Z',P,I,3.4,ST)
+    sh+=sail(-48,-104,22,36)+sail(-48,-62,27,42)+sail(4,-132,25,44)+sail(4,-82,33,54)+sail(52,-96,20,34)+sail(52,-56,24,38)+R(-3,-70,14,30,'#b23a2c')+R(-16,-62,40,12,'#b23a2c')+''.join(A(f'M{x} {y}h24l-6 6 6 6h-24Z',P,I,2.4,ST)+R(x+7,y,4,12,'#b23a2c')+R(x,y+4,20,4,'#b23a2c') for x,y in ((4,-158),(-48,-128)))
+    b+=G('translate(314 664) scale(.98)',sh)+A(foam(712,8)+'V790H-10Z','#2d5f63')+A(foam(712,8),s=P,w=5)+waves(((30,738),(140,748),(250,734),(360,750),(392,606),(212,712)))
+    out('genova',b,'#f7d9a8')
+
+def camogli():
+    b=sky((0,140,'#bcdcd8'),(140,140,'#d3e8dd'),(280,300,'#e9f0dc'))+C(74,84,34,'#fbeccb')+A('M-4 250Q120 160 250 130T444 40V500H-4Z','#6d9468',I,3)+''.join(A(f'M{x} {y}q10-22 24-8q14-10 20 8z','#5f8a63',I,2.2) for x,y in ((150,170),(210,150),(280,126),(350,96),(60,222)))
+    # the sea front: tall houses with everything painted on
+    for k,(x,w,t,c,n) in enumerate(((164,50,196,2,2),(214,46,164,0,2),(260,52,182,5,2),(312,46,140,3,2),(358,50,160,1,2),(408,48,120,6,2))):
+        b+=R(x,t,w,520-t,PAL[c],stk())+R(x-3,t-9,w+6,10,'#8c3226',stk(2.6)); fl=int((500-t)//46)
+        for r in range(fl):
+            y=t+13+r*46; b+=R(x+1.5,y+31,w-3,5,'#f0dfba' if c!=2 else '#d9b04c')
+            for q in range(n):
+                wx=x+w*(q+.5)/n; b+=(A(f'M{wx-11:.1f} {y-2}L{wx:.1f} {y-9}L{wx+11:.1f} {y-2}Z','#f0dfba',I,1.8) if (r+k)%2 else R(wx-11,y-6,22,5,'#f0dfba',stk(1.8)))+R(wx-9,y,18,25,SH,stk(2))+A(f'M{wx:.1f} {y}v25M{wx-6:.1f} {y+6}h4M{wx-6:.1f} {y+12}h4M{wx-6:.1f} {y+18}h4M{wx+2:.1f} {y+6}h4M{wx+2:.1f} {y+12}h4M{wx+2:.1f} {y+18}h4',s='#173d33',w=1.8)
+        b+=''.join(A(f'M{x+w*(q+.5)/2-8:.1f} 520V500a8 9 0 0 1 16 0V520Z',I) for q in range(2))
+    b+=R(150,518,300,12,'#e2cfa6',stk())
+    # the beach, all pebbles
+    rnd=random.Random(9); b+=A('M120 530H444V690H96Z','#cfc3a4',I,3)+''.join(f'<ellipse cx="{rnd.uniform(150,436):.0f}" cy="{rnd.uniform(538,606):.0f}" rx="{rnd.uniform(3,7):.1f}" ry="{rnd.uniform(2.4,4.4):.1f}" fill="{rnd.choice(["#a89c84","#8d8577","#e9dfc6","#b9a98a","#9aa6a4"])}"/>' for _ in range(110))
+    b+=rowboat(300,566,.62,'#b8503f',P,-4)+rowboat(372,582,.66,'#8fb0b4',P,5)+rowboat(226,584,.62,P,'#22386a',-3)
+    # the rock they call the Island: the basilica and Castel Dragone
+    b+=A('M-4 470H150L172 516L160 552L186 598L168 640L190 690H-4Z','#a08a75',I,3.2,ST)+A('M-4 470H54L36 520L62 566L38 616L60 690H-4Z','#c9b496')+A('M118 470H150L172 516L160 552L186 598L168 640L190 690H128L142 640L112 596L134 548L106 512Z','#7a675a')+''.join(A(d,s=I,w=2.2,e='stroke-linecap="round" opacity=".5"') for d in ('M20 490L8 520','M78 488L66 516','M88 540L74 572','M24 580L12 612','M96 610L84 644','M150 520L138 548','M160 600L148 628'))
+    b+=R(104,356,48,116,'#c4b59a',stk())+R(134,358,17,113,'#a5957a')+R(98,346,60,14,'#c4b59a',stk())+''.join(R(98+k*13.2,336,8,11,'#d3c5a8',stk(2.2)) for k in range(5))+R(116,392,8,18,I,'rx="4"')+A('M128 336V308L152 314L128 321','#b8503f',I,3,ST)
+    b+=R(-4,372,104,100,'#efe4c6',stk())+A('M-8 374L48 334L106 374Z','#efe4c6',I,3.2,ST)+C(48,358,7,I)+R(-4,384,104,8,'#d9b04c',stk(2.2))+''.join(R(x,394,9,76,P,stk(2.4)) for x in (2,26,62,86))+A('M38 470V430a10 12 0 0 1 21 0V470Z','#8c3226',I,2.6)+C(48,406,8,I)+R(8,300,28,48,'#e0cfa8',stk())+A('M4 302Q8 282 22 276Q36 282 40 302Z','#4f8a78',I,3)+A('M16 336V320a6 7 0 0 1 12 0V336Z',I)+A('M22 276V260M16 266H28',s=I,w=3)
+    b+=A('M-10 668Q60 640 130 654T270 640T450 628V780H-10Z',SEA,I,3.2)+A('M-10 666Q60 638 130 652T270 638T450 626',s=P,w=7)+waves(((20,700),(120,684),(214,676),(330,664),(396,690),(60,744),(180,726),(290,712),(380,748)))+G('translate(282 736) scale(.72)',f'<g {stk(4)}>'+A('M4 0V-70',s=I,w=4)+A('M8 -68C40 -50 48 -26 50 -8H8z',P)+A('M0 -60C-22 -40 -28 -22 -30 -8H0z','#d9b04c')+A('M-52 0H56L42 24H-38z','#b8503f')+'</g>')
+    out('camogli',b,'#bcdcd8')
+
+def portofino():
+    em='#2f8076'; b=sky((0,90,'#cfe3dc'),(90,120,'#e3eedd'),(210,100,'#f3ecd2'))
+    b+=A('M-4 230Q70 96 190 120T444 60V470H-4Z','#4f7d57',I,3.2)
+    rnd=random.Random(2)
+    for x,y in ((26,226),(60,196),(96,168),(140,150),(186,156),(230,168),(282,150),(410,124),(384,152),(338,176),(250,206),(150,196),(100,216),(200,204),(300,204),(420,190),(40,262),(360,222)): b+=G(f'translate({x} {y}) scale({rnd.uniform(.85,1.15):.2f})',A('M1 8V20',s='#5a4433',w=4.500)+A('M-19 8Q-26 -5 -13 -9Q-9 -22 3 -16Q17 -20 18 -7Q28 0 18 8Q0 13 -19 8Z',rnd.choice(('#5f8f63','#6d9b66','#558459')),I,2.4,ST)+A('M-10 -2Q-5 -9 2 -7',s='#8fb58a',w=2.6,e='stroke-linecap="round"'))
+    # Castello Brown above, San Giorgio on the ridge
+    b+=R(298,84,78,48,'#cdbb95',stk())+R(322,56,36,60,'#d8c9a6',stk())+''.join(R(320+k*11.5,47,7,10,'#d8c9a6',stk(2.2)) for k in range(4))+''.join(R(296+k*0+q,76,7,9,'#cdbb95',stk(2.2)) for k,q in enumerate((0,12,66,76)))+R(336,76,8,15,I,'rx="4"')+''.join(R(x,102,7,12,I) for x in (306,364))
+    b+=R(66,132,70,52,'#e2b84e',stk())+A('M60 134L101 106L142 134Z','#e2b84e',I,3,ST)+A('M94 184V160a8 9 0 0 1 16 0V184Z','#8c3226',I,2.4)+C(102,142,6,I)+R(140,96,24,88,'#e9c86a',stk())+A('M136 98L152 74L168 98Z','#8c3226',I,3,ST)+A('M147 122V108a5 6 0 0 1 10 0V122Z',I)
+    # the houses, standing in a ring round the little square and the water
+    cx,cy=220,560; pts=[]
+    for k in range(13):
+        t=math.pi+(k+.5)*math.pi/13; pts.append((cx+226*math.cos(t),cy+190*math.sin(t),k))
+    for x,y,k in sorted(pts,key=lambda q:q[1]):
+        h=104+(k*37%5)*7; w=42; b+=house(x-w/2,y-h+6,w,h,PAL[(k*3+1)%8],2,32)+A(f'M{x-7:.0f} {y+6:.0f}v-15a7 8 0 0 1 14 0v15z',I)
+    el=lambda q,r,f,sw=0:f'<ellipse cx="{cx}" cy="{cy+4}" rx="{q}" ry="{r}" fill="{f}"'+(f' stroke="{I}" stroke-width="{sw}"' if sw else '')+'/>'
+    b+=f'<clipPath id="q"><rect y="0" width="{W}" height="{H}"/></clipPath>'+el(236,196,'#e2cfa6',3.2)+R(-10,cy,W+20,H-cy,'#e2cfa6')+el(192,152,em,3.2)+R(28,cy,384,H-cy,em)+A(f'M28 {cy}V{H}M412 {cy}V{H}',s=I,w=3.2)+R(-4,cy-1,30.4,H-cy+4,'#e2cfa6')+R(413.6,cy-1,30,H-cy+4,'#e2cfa6')
+    for x,y,c in ((112,470,'#d9783c'),(162,440,'#f3ead3'),(220,428,'#d9783c'),(278,440,'#f3ead3'),(328,470,'#d9783c')): b+=A(f'M{x-14} {y-13}q14 -13 28 0z',c,I,2.4)+A(f'M{x} {y-13}v14',s=I,w=2.6)
+    # everything afloat
+    def yacht(x,y,k,r,c): return G(f'translate({x} {y}) rotate({r}) scale({k})',A('M0 -34Q15 -10 12 28H-12Q-15 -10 0 -34Z',P,I,3,ST)+A('M0 -20Q8 -6 7 18H-7Q-8 -6 0 -20Z',c,I,2.4)+A('M0 -6V34',s=I,w=2.4))
+    for x,y,k,r,c in ((92,520,.8,62,'#b8503f'),(132,478,.8,34,'#22386a'),(180,456,.8,12,'#d9b04c'),(258,456,.8,-12,'#b8503f'),(308,478,.8,-34,'#8fb0b4'),(348,520,.8,-62,'#22386a'),(66,590,.85,90,'#d9b04c'),(66,640,.85,90,'#8fb0b4'),(66,692,.85,90,'#b8503f'),(374,590,.85,-90,'#8fb0b4'),(374,640,.85,-90,'#b8503f'),(374,692,.85,-90,'#d9b04c')): b+=yacht(x,y,k,r,c)
+    b+=rowboat(196,540,.6,'#b8503f',P,-8)+rowboat(262,574,.66,'#8fb0b4',P,6)+rowboat(168,606,.7,P,'#22386a',4)
+    b+=G('translate(224 712) scale(1.02)',f'<g {stk(4)}>'+A('M4 0V-86',s=I,w=4)+A('M8 -84C44 -62 52 -30 54 -8H8z',P)+A('M0 -76C-26 -50 -32 -26 -34 -8H0z','#d9b04c')+A('M-56 0H62L46 26H-40z','#22386a')+A('M-50 9H55',s=P,w=4)+'</g>')+waves(((150,560),(214,500),(284,520),(110,560),(300,620),(120,720),(300,730),(150,756),(268,762),(120,650)),'#8fd0bf')
+    out('portofino',b,'#cfe3dc')
+
+def cervo():
+    b=sky((0,120,'#f2c79a'),(120,110,'#f6d7ae'),(230,250,'#fae8cb'))+C(84,86,38,'#fbf0d6')+A('M-4 300Q60 236 130 226H330Q400 250 444 320V560H-4Z','#8fa58a',I,3)
+    # the church of the coral fishers: a tall front, curved inward, in pink and green
+    pk,gn,cr='#e3a48f','#8fb79c','#f6ecd6'
+    b+=R(326,118,40,230,pk,stk())+R(320,176,52,8,cr,stk(2.4))+A('M322 120Q324 92 346 80Q368 92 370 120Z',gn,I,3)+A('M346 80V60M339 68H353',s=I,w=3)+A('M336 164V142a10 11 0 0 1 20 0V164Z',I)+A('M336 226V204a10 11 0 0 1 20 0V226Z',I)
+    b+=A('M130 290V150Q220 168 310 150V290Z',pk,I,3.2)+A('M122 152Q220 172 318 152V138Q220 158 122 138Z',cr,I,3,ST)+A('M150 141Q156 104 184 96Q196 66 220 60Q244 66 256 96Q284 104 290 141Q220 156 150 141Z',pk,I,3.2,ST)+A('M150 141Q156 104 184 96Q196 66 220 60Q244 66 256 96Q284 104 290 141',s=cr,w=5)+A('M150 141Q156 104 184 96Q196 66 220 60Q244 66 256 96Q284 104 290 141',s=I,w=2)+A('M220 60V38M212 46H228',s=I,w=3.2)
+    b+=C(220,112,16,cr,I,2.6)+C(220,112,9,I)+''.join(A(f'M{x} {y}V288h11V{y+q}Z',cr,I,2.4) for x,y,q in ((140,158,1),(176,162,1),(253,163,-1),(289,160,-1)))+A('M200 290V214Q202 192 220 188Q238 192 240 214V290Z',gn,I,3)+A('M208 290V222Q210 204 220 200Q230 204 232 222V290Z','#8c3226',I,2.4)+''.join(A(f'M{x-8} {y+28}V{y+8}a8 9 0 0 1 16 0V{y+28}Z',gn,I,2.4) for x,y in ((164,184),(276,184)))+''.join(R(x-7,240,14,26,gn,stk(2.4)) for x in (164,276))
+    b+=''.join(R(108-k*7,288+k*7,224+k*14,8,'#e2cfa6',stk(2.4)) for k in range(3))
+    # the village coming down in steps
+    for x,y,w,c in ((20,300,46,2),(66,316,44,3),(330,312,44,0),(374,296,50,5),(110,322,46,0),(156,316,42,6),(198,324,44,5),(242,316,44,2),(286,326,44,3),(-6,356,44,5),(38,366,46,0),(84,372,44,1),(128,368,46,2),(174,376,46,3),(220,368,44,0),(264,378,46,6),(310,368,44,1),(354,360,46,2),(400,350,46,3)): b+=house(x,y,w,480-y,PAL[c],2,34)
+    b+=A('M-4 452L40 444L110 456L190 446L270 458L350 446L444 454V520H-4Z','#a08a75',I,3.2,ST)+''.join(A(f'M{x} 462l-10 26',s=I,w=2.2,e='opacity=".5" stroke-linecap="round"') for x in range(30,440,46))
+    # under the water: the red coral that paid for it
+    b+=A(foam(492,8)+'V790H-10Z',SEA,I,3.2)+R(0,600,W,180,'#275459')+R(0,690,W,90,'#204749')+A(foam(490,8),s=P,w=5)
+    rnd=random.Random(21)
+    def coral(x,y,a,l,w): 
+        if l<11: return C(x,y,w*.75,'#d9493a')
+        x2,y2=x+l*math.sin(a),y-l*math.cos(a); o=A(f'M{x:.1f} {y:.1f}L{x2:.1f} {y2:.1f}',s='#d9493a',w=w,e='stroke-linecap="round"')
+        return o+coral(x2,y2,a-rnd.uniform(.25,.6),l*rnd.uniform(.7,.84),w*.8)+coral(x2,y2,a+rnd.uniform(.25,.6),l*rnd.uniform(.7,.84),w*.8)
+    for x,y,a,l,w in ((70,772,-.1,46,13),(214,776,.08,54,15),(362,772,.05,48,13)): st=rnd.getstate(); g=coral(x,y,a,l,w); b+=f'<g stroke="{I}">'+g.replace('stroke="#d9493a" stroke-width="',f'stroke="{I}" data-w="').replace('data-w="','stroke-width="').replace('fill="#d9493a"',f'fill="{I}"') .replace('stroke-width="13"','stroke-width="13"')+'</g>' if 0 else g
+    fish=lambda x,y,k,c,c2:G(f'translate({x} {y}) scale({k} {abs(k)})',A('M-24 0Q-6 -18 20 -4L34 -14L30 0L34 14L20 4Q-6 18 -24 0Z',c,I,2.6,ST)+A('M-6 -11Q0 0 -6 11M6 -10Q11 0 6 10',s=c2,w=3.6)+C(-14,-3,2.4,I))
+    b+=fish(130,560,1,'#d9b04c',P)+fish(318,548,-1,'#8fb0b4','#22386a')+fish(276,606,.8,'#e8a07c',P)+fish(54,612,-.8,'#d9b04c',P)+fish(150,640,.7,'#8fb0b4','#22386a')+fish(392,614,.75,'#d9b04c',P)+''.join(C(x,y,q,'none','#a9d2c5',2.2) for x,y,q in ((96,540,4),(102,526,3),(356,526,4),(362,514,2.6),(238,570,3.4),(232,556,2.4)))
+    out('cervo',b,'#f2c79a')
+
+def sanremo():
+    b=sky((0,200,'#7fb3b4'),(200,170,'#9cc7c0'),(370,200,'#c3ddcc'))+C(72,92,34,'#fbeccb')+''.join(A(f'M{x} {y}q4-16 22-12q8-16 28-6q20-4 20 18z',P) for x,y in ((346,120),(20,214),(330,262)))
+    rd,cr,gn,bl,go='#b8503f','#f3ead3','#2f7a62','#2f5f9e','#d9a945'; cx=220
+    cid=[0]
+    def onion(x,y,r,cs,h=1.5):
+        cid[0]+=1; n=f'o{cid[0]}'; d=f'M{x-r*.62:.1f} {y}C{x-r*1.42:.1f} {y-r*.55:.1f} {x-r*1.02:.1f} {y-r*1.18:.1f} {x-r*.36:.1f} {y-r*1.5:.1f}Q{x-r*.08:.1f} {y-r*1.66:.1f} {x} {y-r*2.05:.1f}Q{x+r*.08:.1f} {y-r*1.66:.1f} {x+r*.36:.1f} {y-r*1.5:.1f}C{x+r*1.02:.1f} {y-r*1.18:.1f} {x+r*1.42:.1f} {y-r*.55:.1f} {x+r*.62:.1f} {y}Z'
+        o=f'<clipPath id="{n}"><path d="{d}"/></clipPath><g clip-path="url(#{n})">'+R(x-r*1.4,y-r*2.1,r*2.8,r*2.1,cs[0]); q=r*.36
+        for a in range(8):
+            for c in range(-4,5):
+                xx=x+c*q+(q/2 if a%2 else 0); yy=y-r*1.95+a*q*.82; o+=A(f'M{xx-q/2:.1f} {yy:.1f}h{q:.1f}v{q*.5:.1f}a{q/2:.1f} {q/2:.1f} 0 0 1 {-q:.1f} 0z',cs[(a+c)%len(cs)],I,1.6)
+        o+='</g>'+A(d,'none',I,3.2,ST); t=y-r*2.05
+        return o+A(f'M{x} {t+2:.1f}V{t-r*.62:.1f}M{x-r*.2:.1f} {t-r*.4:.1f}H{x+r*.2:.1f}M{x-r*.1:.1f} {t-r*.52:.1f}H{x+r*.1:.1f}M{x-r*.13:.1f} {t-r*.2:.1f}L{x+r*.13:.1f} {t-r*.12:.1f}',s=I,w=5.4)+A(f'M{x} {t+2:.1f}V{t-r*.62:.1f}M{x-r*.2:.1f} {t-r*.4:.1f}H{x+r*.2:.1f}M{x-r*.1:.1f} {t-r*.52:.1f}H{x+r*.1:.1f}M{x-r*.13:.1f} {t-r*.2:.1f}L{x+r*.13:.1f} {t-r*.12:.1f}',s=go,w=2.4)
+    def drum(x,y,w,h,n): return R(x-w/2,y,w,h,cr,stk())+R(x-w/2-4,y-5,w+8,8,rd,stk(2.6))+''.join(A(f'M{x-w/2+w*(k+.5)/n-4:.1f} {y+h-8}V{y+16}a4 5 0 0 1 8 0V{y+h-8}Z',I) for k in range(n))+R(x-w/2-3,y+h-6,w+6,7,gn,stk(2.4))
+    keel=lambda x,y,w,f,f2:A(f'M{x-w} {y}Q{x-w} {y-w*.95:.1f} {x} {y-w*1.45:.1f}Q{x+w} {y-w*.95:.1f} {x+w} {y}Z',f,I,2.8,ST)+A(f'M{x-w*.6:.1f} {y}Q{x-w*.6:.1f} {y-w*.55:.1f} {x} {y-w*.86:.1f}Q{x+w*.6:.1f} {y-w*.55:.1f} {x+w*.6:.1f} {y}Z',f2,I,2.2)
+    b+=onion(124,262,29,(bl,cr))+drum(124,262,36,64,2)+onion(316,262,29,(gn,go))+drum(316,262,36,64,2)+onion(cx,196,56,(gn,go,bl))+drum(cx,196,70,120,3)
+    b+=onion(82,356,25,(go,rd))+drum(82,356,31,56,2)+onion(358,356,25,(go,rd))+drum(358,356,31,56,2)
+    # the walls, with rows of little keel arches one above another
+    b+=''.join(keel(x,338,25,cr,gn) for x in (170,220,270))+R(98,336,244,250,rd,stk(3.4))+''.join(keel(x,374,30.5,(cr,go)[k%2],(bl,gn)[k%2]) for k,x in enumerate((128.5,189.5,250.5,311.5)))+R(94,372,252,10,cr,stk(2.6))
+    b+=R(56,410,328,178,rd,stk(3.4))+R(50,404,340,11,cr,stk(2.8))+''.join(A(f'M{62+k*22} 420h12v10h-12z',(bl,go,gn)[k%3],I,1.8) for k in range(15))
+    b+=''.join(R(x,y,16,5,'#8c3a2c') for x,y in ((66,456),(66,520),(96,488),(120,560),(330,560),(352,456),(352,520),(322,488)))
+    for x in (104,336): b+=R(x-20,452,40,86,cr,stk(2.8))+A(f'M{x-11} 530V480Q{x-11} 468 {x} 462Q{x+11} 468 {x+11} 480V530Z',I)+A(f'M{x} 464V530M{x-10} 496H{x+10}',s=go,w=2.4)+keel(x,452,20,go,bl)
+    b+=R(162,470,116,118,cr,stk(3.2))+keel(cx,472,62,cr,go)+keel(cx,472,30,bl,cr)+R(160,470,120,9,gn,stk(2.6))+A('M188 588V522Q190 500 220 488Q250 500 252 522V588Z',gn,I,3)+A('M198 588V528Q200 512 220 502Q240 512 242 528V588Z','#6d3a2a',I,2.6)+A('M220 503V588',s=I,w=2.4)+''.join(R(x,486,10,100,rd,stk(2.2)) for x in (168,262))+''.join(R(150-k*9,586+k*8,140+k*18,9,'#e2d7bb',stk(2.6)) for k in range(3))
+    # palms either side, and the flowers the city is known for
+    def palm(x,k): return G(f'translate({x} 612) scale({k} 1)',A('M-5 20Q8 -90 0 -196L12 -196Q20 -90 11 20Z','#a07a55',I,3)+''.join(A(f'M{-1+j*.6:.0f} {-j*22}h{14}',s='#6d4a32',w=2.4) for j in range(8))+''.join(G(f'translate(6 -198) rotate({a})',A('M0 0Q26 -26 58 -4Q30 -10 0 0Z' if a<80 else 'M0 0Q26 24 58 2Q30 10 0 0Z','#3f7a4c',I,2.4,ST)) for a in (-88,-58,-30,-4,24,156,184,210,238)))
+    b+=palm(24,1)+palm(416,-1)+R(0,612,W,170,'#4f7d57',stk())
+    rnd=random.Random(17); fl=[]
+    for r in range(6):
+        for q in range(12): fl.append((-14+q*42+(r%2)*21+rnd.uniform(-4,4),632+r*27+rnd.uniform(-4,4),(q*2+r*3)%5))
+    for x,y,c in fl:
+        c1,c2=((('#d9493a','#8c2a20')),(P,'#d9b04c'),('#e8a0a0','#b8503f'),('#d9b04c','#b8783c'),('#c97fa6','#7d3f63'))[c]
+        b+=A(f'M{x-15:.0f} {y+10:.0f}q8 -14 15 -4q7 -10 15 4q-8 8 -15 2q-7 6 -15 -2z','#2f6b4a',I,1.6)+G(f'translate({x:.1f} {y:.1f}) rotate({rnd.randrange(72)})',''.join(G(f'rotate({k*51.4:.0f})',A('M0 0L-6 -12L-3 -10.500L0 -13.500L3 -10.500L6 -12Z',c1,I,1.5,ST)) for k in range(7))+C(0,0,4.6,c2,I,1.4))
+    out('sanremo',b,'#7fb3b4')
+
+def dolceacqua():
+    rnd=random.Random(31); b=sky((0,130,'#c9cfe3'),(130,120,'#dcdbe6'),(250,240,'#efe4d8'))+C(352,84,34,'#fbeccb')
+    b+=A('M-4 300Q90 190 230 214T444 210V520H-4Z','#9db39a',I,3)+A('M-4 380Q60 236 170 222T330 300T444 400V520H-4Z','#6d9468',I,3)
+    # the castle of the Doria
+    st_='#b3a48c'; b+=A('M66 236L72 150L92 144V128L112 134V112H140V126L166 120V100H196V122L214 128V150L236 160L244 238Z',st_,I,3.4,ST)+R(56,120,34,124,'#c4b59a',stk())+R(76,122,13,120,'#9a8b73')+R(206,138,34,104,'#c4b59a',stk())+R(226,140,13,100,'#9a8b73')+''.join(R(x,y,9,15,I) for x,y in ((106,152),(132,152),(158,148),(184,150),(118,186),(146,184),(174,186)))+''.join(R(x,y,7,14,I,'rx="3.500"') for x,y in ((66,146),(66,186),(216,166),(216,200)))+''.join(A(f'M{x} {y}h{w}',s='#8d7e67',w=2.6,e='stroke-linecap="round"') for x,y,w in ((104,176,14),(152,172,16),(190,176,12),(128,212,16),(170,212,14),(100,216,12)))
+    # the old quarter below it
+    sc=['#c9a58a','#b98f78','#d3b493','#c4b59a','#d9b98f','#b8786a','#cdbb95']
+    for x,y,w,c in ((60,262,44,0),(104,250,42,2),(146,258,44,1),(190,254,42,3),(232,268,44,5),(24,300,44,4),(68,310,44,1),(112,300,44,3),(156,308,42,0),(198,302,44,6),(242,314,42,2),(284,308,42,1),(0,354,44,2),(44,362,44,5),(88,354,44,4),(132,360,44,2),(176,354,44,1),(220,364,44,3),(264,356,44,0),(308,358,42,4)): b+=house(x,y,w,470-y,sc[c],2,34,None,'#a5553c',10,I,'#5f7d8c',2.8)
+    b+=R(352,322,60,150,'#d3b493',stk())+A('M346 324L382 296L418 324Z','#a5553c',I,3,ST)+R(400,244,30,230,'#cdbb95',stk())+A('M396 246L415 214L434 246Z','#5f8f8c',I,3,ST)+A('M409 278V262a6 7 0 0 1 12 0V278Z',I)+C(382,346,9,I)+A('M372 470V430a10 12 0 0 1 20 0V470Z','#8c3226',I,2.6)
+    # the river, and the bridge whose one arch closes into a ring on the water
+    wy=560; b+=R(0,466,W,wy-466+4,'#7fa56f',stk())+R(0,wy,W,H-wy,'#5d8fa0')+A(f'M0 {wy}H440',s=I,w=3.2)
+    ang=lambda q,yy:f'M{220-q} {wy}A{q} {q} 0 0 {yy} {220+q} {wy}'
+    b+=f'<clipPath id="rv"><rect y="{wy+2}" width="{W}" height="300"/></clipPath><g clip-path="url(#rv)">'+A(f'M-10 {wy}V{wy+62}C70 {wy+80} 130 {wy+178} 220 {wy+188}C310 {wy+178} 370 {wy+80} 450 {wy+62}V{wy}H380A160 146 0 0 1 60 {wy}Z','#94938a')+'</g>'
+    for _ in range(150):
+        x,y=rnd.uniform(-6,436),rnd.uniform(wy+8,H-4); w=rnd.uniform(10,30); b+=A(f'M{x:.0f} {y:.0f}q{w/2:.0f} {rnd.uniform(-4,4):.0f} {w:.0f} 0',s=rnd.choice(('#8fbcc4','#a9c9d6','#c9b6d6','#e8c9a8','#7fa9a0','#4a7a8c','#efe4d8')),w=5,e='stroke-linecap="round" opacity=".8"')
+    br=f'M-10 {wy+2}V{wy-62}C70 {wy-80} 130 {wy-178} 220 {wy-188}C310 {wy-178} 370 {wy-80} 450 {wy-62}V{wy+2}H380A160 146 0 0 0 60 {wy+2}Z'
+    b+=f'<clipPath id="br"><path d="{br}"/></clipPath>'+A(br,'#cdb795')+'<g clip-path="url(#br)">'
+    for r in range(18):
+        x=-20+(r%2)*13
+        while x<460: w=rnd.uniform(20,32); b+=R(x,wy-192+r*11,w,10,rnd.choice(('#cdb795','#bda684','#d9c6a6','#b39c80','#c4b59a')),f'stroke="#8d7a60" stroke-width="1.300"'); x+=w
+    b+='</g>'
+    for k in range(27):
+        t=math.pi*(k+.5)/27; x,y=220-168*math.cos(t),wy-154*math.sin(t); b+=G(f'translate({x:.1f} {y:.1f}) rotate({-90+math.degrees(t):.1f})',R(-9.4,-8,18.8,16,('#e2d3b5','#cbb796')[k%2],stk(2)))
+    b+=A(br,'none',I,3.4,ST)+A(f'M-10 {wy-62}C70 {wy-80} 130 {wy-178} 220 {wy-188}C310 {wy-178} 370 {wy-80} 450 {wy-62}',s=I,w=13)+A(f'M-10 {wy-62}C70 {wy-80} 130 {wy-178} 220 {wy-188}C310 {wy-178} 370 {wy-80} 450 {wy-62}',s='#e2d3b5',w=7)
+    b+=''.join(A(f'M{x} {wy+6}q-6 -22 -2 -40M{x+7} {wy+6}q2 -18 8 -32M{x-7} {wy+6}q-4 -14 -10 -24',s='#4f7d57',w=4,e='stroke-linecap="round"') for x in (18,46,398,424))
+    out('dolceacqua',b,'#c9cfe3')
+for f in (boccadasse,facciata,jeans,mezzaro,ardesia,portovenere,monterosso,vernazza,corniglia,manarola,riomaggiore,levanto,genova,camogli,portofino,cervo,sanremo,dolceacqua): f()
