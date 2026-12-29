@@ -10,12 +10,16 @@ import {
   play, points, rank, secondWins, startHand, suitIx, trumpNo,
 } from './engine';
 import { harbor } from './harbor';
+import { learned, lessons } from './learn';
+import { LESSONS } from './lessons';
+import { reason } from './reason';
 import { setSound, sfx, unlock } from './sound';
 import { think } from './think';
+import { type Kid, ONE, SUIT, cap, h, icon, img, meldName, nameOf, pts, svg, tabOf, the } from './ui';
 import { BUILT, check, keepFresh, renew, wasAtTable } from './update';
 
 interface Settings { level: Level; rules: Rules; sound: boolean; fast: boolean; tabs: boolean; open: boolean }
-interface Saved { s: State; opening: boolean; result: [HandScore, HandScore] | null; level: Level }
+interface Saved { s: State; opening: boolean; result: [HandScore, HandScore] | null; level: Level; /** the advice already given in a guided hand */ coach?: string[] }
 const load = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') as T; } catch { return null; } };
 const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: play on without saving */ } };
 const got = load<Partial<Settings>>('pizzico:settings') ?? {};
@@ -23,45 +27,19 @@ const set: Settings = { level: 'easy', sound: true, fast: false, tabs: true, ope
 const app = document.getElementById('app')!;
 let game: Saved | null = load<Saved>('pizzico:game');
 let run = 0;                 // changes whenever the table is left, so old animations stop
-let screen: 'home' | 'table' = 'home';
+let screen: 'home' | 'table' | 'learn' = 'home';
 const apply = () => { document.documentElement.classList.toggle('no-tabs', !set.tabs); setSound(set.sound); store('pizzico:settings', set); };
 const save = () => store('pizzico:game', game);
 
 const ME: Seat = 0, IT: Seat = 1;
-const TRUMPS = ['Bagatto', 'Popess', 'Empress', 'Emperor', 'Pope', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Wheel of Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Stars', 'Moon', 'Sun', 'Judgment', 'World'];
-const RANKS = ['ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'knight', 'queen', 'king'], SUIT = ['coins', 'cups', 'swords', 'batons'], ONE = ['a coin', 'a cup', 'a sword', 'a baton'];
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const nameOf = (c: Card) => (c === MATTO ? 'Matto' : isTrump(c) ? `${trumpNo(c)}, ${TRUMPS[trumpNo(c) - 1]}` : `${cap(RANKS[rank(c) - 1]!)} of ${SUIT[suitIx(c)]}`);
-/** For the middle of a sentence. */
-const the = (c: Card) => (c === MATTO ? 'the Matto' : isTrump(c) ? `trump ${trumpNo(c)}` : `the ${RANKS[rank(c) - 1]} of ${SUIT[suitIx(c)]}`);
-const tabOf = (c: Card) => (c === MATTO ? 'M' : isTrump(c) ? String(trumpNo(c)) : ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'N', 'Q', 'K'][rank(c) - 1]!);
-const pts = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
-const meldName = (m: Meld) => (m.kind === 'trionfi' ? `${m.cards.length} trumps` : m.kind === 'gatti' ? 'Gatti' : 'suit' in m ? `Family of ${SUIT[m.suit]}` : `${m.kind === 'terno' ? 'Three' : 'Four'} ${RANKS[(m as { rank: number }).rank - 1]}s`);
-
-type Kid = Node | string | null | false | undefined;
-function h(tag: string, props: Record<string, unknown> = {}, ...kids: Kid[]): HTMLElement {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === 'on') e.addEventListener('click', v as () => void);
-    else if (k === 'class') e.className = String(v);
-    else if (v !== undefined && v !== false) e.setAttribute(k, String(v));
-  }
-  for (const k of kids) if (k) e.append(k);
-  return e;
-}
-/** Inline drawing, only ever from fixed strings in this app. */
-function svg(html: string): Element { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild!; }
-const icon = (d: string) => svg(`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, set.fast ? ms * 0.45 : ms));
-const url = (id: string) => `${import.meta.env.BASE_URL}cards/${id}.webp`;
-const img = (id: string, alt = '') => h('img', { src: url(id), alt, draggable: 'false' });
-
 // ───────── title ─────────
 function home() {
   if (renew()) return;
   run++; screen = 'home';
   const live = game && !(game.s.phase === 'matchOver' && matchWinner(game.s) !== -1) ? game : null;
   const start = () => { unlock(); game = { s: newMatch(set.rules, Math.random), opening: true, result: null, level: set.level }; save(); table(); };
+  const fresh = !live && learned().length < LESSONS.length;
   const fan = h('div', { class: 'fan', 'aria-hidden': 'true' }, img('t0'), img('t21'), img('t1'));
   app.replaceChildren(h('main', { class: 'home' },
     h('header', {}, h('h1', {}, 'Pizzico'), h('p', { lang: 'lij' }, 'taròcchi à pessigo')),
@@ -69,8 +47,12 @@ function home() {
     h('div', { class: 'sea' },
       seg<Level>('Computer', [['Easy', 'easy'], ['Hard', 'hard']], set.level, v => { set.level = v; if (game) { game.level = v; save(); } }),
       live && h('button', { class: 'big red', on: () => { unlock(); table(); } }, 'Continue', h('small', {}, `Hand ${live.s.handNo}, you ${live.s.totals[0]}, computer ${live.s.totals[1]}`)),
-      h('button', { class: `big ${live ? 'paper' : 'red'}`, on: start }, live ? 'New match' : 'Play a match'),
+      h('div', { class: 'two' }, h('button', { class: `big ${fresh ? 'red' : 'paper'}`, on: learn }, 'Learn to play'), h('button', { class: `big ${live || fresh ? 'paper' : 'red'}`, on: start }, live ? 'New match' : 'Play a match')),
       h('nav', {}, h('button', { on: rules }, 'How to play'), h('button', { on: options }, 'Options'), h('button', { on: credits }, 'Credits')))));
+}
+function learn() {
+  run++; screen = 'learn';
+  lessons(app, home, () => { game = { s: newMatch({ ...DEFAULT_RULES, hands: 1 }, Math.random, IT), opening: true, result: null, level: 'easy', coach: [] }; save(); table(); });
 }
 function seg<T>(label: string, opts: [string, T][], cur: T, pick: (v: T) => void) {
   const box = h('div', { class: 'seg', role: 'group', 'aria-label': label });
@@ -155,7 +137,7 @@ function table() {
   board = h('div', { class: 'board' }, slotEl, stockEl, tagIt, tagMe, sayEl);
   board.addEventListener('click', e => { if (e.target === board && sel >= 0) { sel = -1; tell(); layout(); } });
   board.style.setProperty('--h', `${BASE}px`); board.style.setProperty('--w', `${BASE * ASPECT}px`);
-  app.replaceChildren(h('div', { class: 'bar' }, btn('Back to the title', 'M15 5l-7 7 7 7', home), headEl, h('button', { class: 'hint', on: askHint }, 'Hint'), btn('How to play', 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 17.500v.01M12 3a9 9 0 1 0 .01 0', rules)), board);
+  app.replaceChildren(h('div', { class: 'bar' }, btn('Back to the title', 'M15 5l-7 7 7 7', home), headEl, h('button', { class: 'hint', on: askHint }, 'Hint'), set.open ? btn('Seen cards', 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 .01 0', seenCards) : '', btn('How to play', 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01M12 3a9 9 0 1 0 .01 0', rules)), board);
   els = Array.from({ length: 78 }, (_, c) => {
     const e = h('div', { class: `card${isTrump(c) || c === MATTO ? ' trump' : ''}`, 'data-card': cardId(c), on: () => tap(c) }, h('div', { class: 'bk' }), h('div', { class: 'fc' }, img(cardId(c)), h('span', { class: 'tab', 'aria-hidden': 'true' }, tabOf(c))));
     e.addEventListener('keydown', k => { if ((k.key === 'Enter' || k.key === ' ') && e.classList.contains('mine')) { k.preventDefault(); tap(c); } });
@@ -247,7 +229,7 @@ async function askHint() {
   const me = run, at = s.hands[ME].length; thinking = true; message('Thinking it over', 'Using only what you can see');
   const c = await think(guess(s, ME, Math.random), 'hard', 600); thinking = false;
   if (me !== run || busy || s.hands[ME].length !== at || s.turn !== ME) return;
-  hint = sel = c; describe(c); const big = sayEl.querySelector('b'); if (big) big.textContent = `Try ${the(c)}`; layout();
+  hint = sel = c; describe(c); const big = sayEl.querySelector('b'); const small = sayEl.querySelector('span'); if (big) big.textContent = `Try ${the(c)}`; if (small) small.textContent = reason(s, c); layout();
 }
 
 const STEP = 45;
@@ -270,12 +252,40 @@ async function loop() {
     if (s.phase !== 'play') return endHand();
     if (s.led < 0) for (const m of melds(s, IT)) { busy = true; if (!melds(s, IT).some(x => x.kind === m.kind && x.cards.join() === m.cards.join())) continue; declare(s, IT, m); save(); await announce('The computer', m); if (me !== run) return; }
     const offer = s.led < 0 && melds(s, ME).some(m => !skipped.includes(`|${m.kind}${m.cards.join()}|`));
-    if (s.turn === ME) { busy = false; layout(); tell(); return; }
+    if (s.turn === ME) { busy = false; layout(); tell(); advise(); return; }
     if (offer) { busy = false; tell(); busy = true; layout(); return; } // the computer waits to lead until you have answered
     busy = true; layout(); message(s.led < 0 ? 'The computer leads' : 'The computer’s turn');
     const [c] = await Promise.all([think(guess(s, IT, Math.random), game!.level, set.fast ? 350 : 600), wait(520)]); if (me !== run) return;
     if (!(await turn(c))) return;
   }
+}
+/** A few words the first time something comes up in a guided hand. */
+const ADVICE: [string, (s: State) => boolean, string, string][] = [
+  ['offer', s => s.led < 0 && melds(s, ME).length > 0, 'You have a combination', 'Tap Declare to show it and score. The computer learns a few of your cards, but the points are nearly always worth it.'],
+  ['late', s => s.rules.mattoDebt && s.hands[ME].includes(MATTO) && s.hands[ME].length <= 4 && s.hands[ME].length > 1, 'Think of the Matto', 'If it goes to the last trick, you lose it. Play it soon, while you can still win a trick to pay for it.'],
+  ['empty', s => !s.stock.length && s.led < 0, 'Nothing left to draw', 'Every card you haven’t seen must be in the computer’s hand. Tap the eye at the top to see which ones they are.'],
+  ['bagatto', s => !s.stock.length && s.rules.bagattoUltimo && s.hands[ME].includes(card('t1')), 'You still have the 1', 'If you can win the very last trick with it, you score 20. Try to draw out the computer’s trumps first.'],
+  ['lead', s => s.led < 0, 'It’s your lead', 'Any card will do. A king wins its suit unless the computer has none of that suit and trumps it. A plain low card risks little.'],
+  ['matto', s => s.led >= 0 && points(s.led) >= 3 && s.hands[ME].includes(MATTO) && !legalNow(s).some(c => secondWins(s.led, c)), 'A job for the Matto?', 'You can’t win this trick. The Matto would save you from giving up something better.'],
+  ['trump', s => s.led >= 0 && !isTrump(s.led) && s.led !== MATTO && legalNow(s).some(isTrump), 'You must trump', `You have none of the suit that was led, so you play a trump, and any trump wins.`],
+  ['follow', s => s.led >= 0 && s.led !== MATTO, 'Your answer', 'The darker cards can’t be played now. Tap any card once to see what it would do, and again to play it.'],
+  ['drawn', s => s.stock.length < 48 && s.led < 0, 'Watch the draws', 'The cards you have seen stay face up in the computer’s hand. The more you know, the better you can plan.'],
+];
+function advise() {
+  const g = game!; if (!g.coach || document.querySelector('.tip')) return;
+  const a = ADVICE.find(([id, when]) => !g.coach!.includes(id) && when(g.s)); if (!a) return;
+  g.coach.push(a[0]); save();
+  const e = h('div', { class: 'tip' }, h('div', { role: 'dialog', 'aria-label': a[2] }, h('b', {}, a[2]), h('p', {}, a[3]), h('button', { class: 'big red', on: () => e.remove() }, 'Got it')));
+  board.append(e); (e.querySelector('button') as HTMLElement).focus({ preventScroll: true });
+}
+/** Every card in the pack, by where you know it to be. */
+function seenCards() {
+  const s = game!.s, where = (c: Card) => (s.hands[ME].includes(c) || onTable[1] === c ? 'mine' : s.piles[0].includes(c) || s.piles[1].includes(c) || onTable.includes(c) || s.led === c ? 'gone' : s.open[IT].includes(c) ? 'its' : 'hid');
+  const group = (name: string, cards: Card[]) => h('section', { class: 'grp' }, h('h2', {}, name), h('div', {}, ...cards.map(c => { const w = where(c); return h('span', { class: `chip ${w}`, role: 'img', 'aria-label': `${nameOf(c)}: ${{ mine: 'in your hand', gone: 'played', its: 'in the computer’s hand', hid: s.stock.length ? 'not seen' : 'in the computer’s hand' }[w]}` }, tabOf(c)); })));
+  const all = Array.from({ length: 78 }, (_, c) => c), hid = all.filter(c => where(c) === 'hid').length;
+  sheet('Seen cards', P(s.stock.length ? `You haven’t seen ${hid} cards yet. They are in the stock or hidden in the computer’s hand.` : hid ? 'The stock is empty, so every card you haven’t seen is in the computer’s hand.' : 'You know every card the computer holds.'),
+    h('div', { class: 'key' }, ...([['hid', 'Not seen'], ['its', 'Computer has it'], ['mine', 'You have it'], ['gone', 'Played']] as const).map(([k, t]) => h('span', {}, h('i', { class: `chip ${k}` }), t))),
+    group('Trumps and the Matto', [MATTO, ...all.filter(isTrump)]), ...SUIT.map((n, i) => group(cap(n), all.filter(c => suitIx(c) === i))));
 }
 async function announce(who: string, m: Meld) {
   layout(); sfx.chime();
@@ -309,15 +319,17 @@ async function endHand() {
   const me = run; busy = true; layout(); game!.result = finishHand(game!.s); save(); message('The hand is over'); await wait(600); if (me === run) results();
 }
 function results() {
+  const g0 = game!, learnedHand = () => { game = { s: newMatch(set.rules, Math.random), opening: true, result: null, level: set.level }; save(); table(); };
   const s = game!.s, [a, b] = game!.result!, over = s.phase === 'matchOver', w = matchWinner(s), one = s.handNo === 1 && over;
   const row = (name: string, x: number, y: number, cls = '') => h('tr', { class: cls }, h('th', { scope: 'row' }, name), h('td', {}, String(x)), h('td', {}, String(y)));
-  const next = () => { unlock(); e.remove(); if (over && w !== -1) game = { s: newMatch(set.rules, Math.random), opening: true, result: null, level: set.level }; else { (over ? extraHand : startHand)(s, Math.random); game!.opening = true; game!.result = null; } save(); table(); };
+  const next = () => { unlock(); e.remove(); if (g0.coach && over) { learnedHand(); return; } if (over && w !== -1) game = { s: newMatch(set.rules, Math.random), opening: true, result: null, level: set.level }; else { (over ? extraHand : startHand)(s, Math.random); game!.opening = true; game!.result = null; } save(); table(); };
   const title = !over ? 'End of the hand' : w === ME ? 'You win!' : w === IT ? 'The computer wins' : 'Pareggio: a draw';
   const e = h('section', { class: `sheet result${over && w === ME ? ' win' : ''}`, role: 'dialog', 'aria-label': title }, h('h1', {}, title),
-    over && w === -1 && P('The match is level. One more hand decides it.'),
+    over && w === -1 && !g0.coach && P('The match is level. One more hand decides it.'),
+    g0.coach && over && P('That was your first hand of tarocchi a pizzico. A real match is two hands, so each of you deals once.'),
     h('table', {}, h('thead', {}, h('tr', {}, h('td'), h('th', { scope: 'col' }, 'You'), h('th', { scope: 'col' }, 'Computer'))), h('tbody', {}, row('Tricks', a.tricks, b.tricks), row('Card points', a.cards, b.cards), row('Combinations', a.melds, b.melds), (a.ultimo || b.ultimo) ? row('Bagatto ultimo', a.ultimo, b.ultimo) : null, row('This hand', a.total, b.total, 'sum'), !one && row('Match', s.totals[0], s.totals[1], 'sum'))),
-    h('div', { class: 'acts' }, h('button', { class: 'big red', 'data-next': '1', on: next }, over ? (w === -1 ? 'Play the decider' : 'New match') : 'Next hand'), h('button', { class: 'big paper', on: home }, 'Back to the title')));
-  if (over) { game!.level = set.level; if (w === ME) sfx.sweep(); }
+    h('div', { class: 'acts' }, h('button', { class: 'big red', 'data-next': '1', on: next }, g0.coach && over ? 'Play a match' : over ? (w === -1 ? 'Play the decider' : 'New match') : 'Next hand'), h('button', { class: 'big paper', on: home }, 'Back to the title')));
+  if (over) { if (w === ME) sfx.sweep(); }
   app.append(e); (e.querySelector('[data-next]') as HTMLElement).focus({ preventScroll: true });
 }
 

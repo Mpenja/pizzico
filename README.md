@@ -1,11 +1,11 @@
 # Pizzico
 
-An attempt to preserve and spread love for the Ligurian tarot game: learn and play tarocchi a pizzico, for two. A sister of [Cirulla](https://github.com/Mpenja/cirulla) and [Cicera](https://github.com/Mpenja/cicera). In progress: you can play whole matches; lessons and a guide to the cards are on the way.
+An attempt to preserve and spread love for the Ligurian tarot game: learn and play tarocchi a pizzico, for two. A sister of [Cirulla](https://github.com/Mpenja/cirulla) and [Cicera](https://github.com/Mpenja/cicera). In progress: there are seven lessons, a guided first hand and whole matches; a guide to the cards is on the way.
 
 **Play:** open https://mpenja.github.io/pizzico/ on your phone. On an iPhone, tap Share in Safari, then Add to Home Screen.
 
 - `src/engine.ts` the rules, `src/ai.ts` the computer player (it never sees hidden cards), `src/ending.ts` its exact search of the last 15 tricks
-- `src/main.ts` the screens
+- `src/lessons.ts` the seven lessons as plain text and cards, `src/learn.ts` and `src/main.ts` the screens
 - `npm run dev` to try it, `npm test` checks the rules and the player, `npm run build && CHROME=/path/to/chrome npm run e2e` plays whole matches in a browser
 - `tools/` how the 1865 scans were trimmed and restored
 
