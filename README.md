@@ -16,6 +16,10 @@ It speaks English and Italian, following the phone’s language, with a switch o
 Rules follow [sbiro.eu](https://sbiro-eu.pages.dev/ita/tarocchi-a-pizzico.html), with thanks to the players who shared them.
 Cards: F. F. Solesio, Genoa, 1865. Scans: Bibliothèque nationale de France, via Wikimedia Commons, restored for this app; worn letters on 14 cards were replaced with the same letter from other cards in the pack.
 
+## Card backs
+
+Eighteen, chosen in Options. `tools/backs.py` makes the re-inked 1865 backs and the ones built from the cards; `tools/backs_liguria.py` and `tools/backs_paint.mjs` make the ones about Genoa and Liguria.
+
 ## In italiano
 
 Pizzico insegna e fa giocare i tarocchi a pizzico, il gioco ligure di tarocchi per due, con le carte genovesi di F. F. Solesio del 1865. È gratuito e funziona anche senza connessione: apri https://mpenja.github.io/pizzico/ sul telefono. Se conosci il gioco e trovi un errore, nelle regole o nell’italiano, [scrivilo qui](https://github.com/Mpenja/pizzico/issues).

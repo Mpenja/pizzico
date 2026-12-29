@@ -1,5 +1,6 @@
 // The lessons on screen.
 import { card } from './engine';
+import { currentBack } from './backs';
 import { tr } from './lang';
 import { type Step, LESSONS } from './lessons';
 import { sfx, unlock } from './sound';
@@ -8,7 +9,7 @@ import { h, icon, img, nameOf, tabOf } from './ui';
 const KEY = 'pizzico:learned';
 export const learned = (): string[] => { try { const l = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 const keep = (id: string) => { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...learned(), id])])); } catch { /* it just isn't ticked */ } };
-const face = (id: string, tab = true) => { const c = id === 'back' ? -1 : card(id); return [img(id, c < 0 ? tr('The back of a card', 'Il dorso di una carta') : nameOf(c)), tab && c >= 0 ? h('span', { class: `mark${id[0] === 't' ? ' trump' : ''}`, 'aria-hidden': 'true' }, tabOf(c)) : null]; };
+const face = (id: string, tab = true) => { const c = id === 'back' ? -1 : card(id), pic = img(id, c < 0 ? tr('The back of a card', 'Il dorso di una carta') : nameOf(c)); if (c < 0) pic.setAttribute('src', currentBack()); return [pic, tab && c >= 0 ? h('span', { class: `mark${id[0] === 't' ? ' trump' : ''}`, 'aria-hidden': 'true' }, tabOf(c)) : null]; };
 
 export function lessons(app: HTMLElement, leave: () => void, firstHand: () => void) {
   const menu = () => {

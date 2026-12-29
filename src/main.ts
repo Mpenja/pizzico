@@ -9,6 +9,7 @@ import {
   type Card, type HandScore, type Meld, type Rules, type Seat, type State, DEFAULT_RULES, MATTO, card, cardId, declare, extraHand, finishHand, isTrump, legalNow, matchWinner, melds, newMatch,
   play, points, rank, secondWins, startHand, suitIx, trumpNo,
 } from './engine';
+import { ALL, BACKS, backUrl, useBack } from './backs';
 import { farewell } from './farewell';
 import { harbor } from './harbor';
 import { type Lang, LANG, setLang, tr } from './lang';
@@ -22,18 +23,18 @@ import { lookBack, think } from './think';
 import { type Kid, ONE, SUIT, cap, h, icon, img, meldName, nameOf, pts, svg, tabOf, the } from './ui';
 import { BUILT, check, keepFresh, renew, wasAtTable } from './update';
 
-interface Settings { level: Level; rules: Rules; sound: boolean; fast: boolean; tabs: boolean; open: boolean }
+interface Settings { level: Level; rules: Rules; sound: boolean; fast: boolean; tabs: boolean; open: boolean; back: string }
 interface Saved { s: State; opening: boolean; result: [HandScore, HandScore] | null; level: Level; /** the advice already given in a guided hand */ coach?: string[];
   /** how the hand went, so that it can be looked back on, and what was found */ log?: Log; review?: Review; /** the ending has been shown */ ended?: boolean }
 const load = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') as T; } catch { return null; } };
 const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: play on without saving */ } };
 const got = load<Partial<Settings>>('pizzico:settings') ?? {};
-const set: Settings = { level: 'easy', sound: true, fast: false, tabs: true, open: true, ...got, rules: { ...DEFAULT_RULES, ...got.rules } };
+const set: Settings = { level: 'easy', sound: true, fast: false, tabs: true, open: true, back: 'originale', ...got, rules: { ...DEFAULT_RULES, ...got.rules } };
 const app = document.getElementById('app')!;
 let game: Saved | null = load<Saved>('pizzico:game');
 let run = 0;                 // changes whenever the table is left, so old animations stop
 let screen: 'home' | 'table' | 'learn' = 'home';
-const apply = () => { document.documentElement.classList.toggle('no-tabs', !set.tabs); setSound(set.sound); store('pizzico:settings', set); };
+const apply = () => { document.documentElement.classList.toggle('no-tabs', !set.tabs); setSound(set.sound); useBack(set.back); store('pizzico:settings', set); };
 const save = () => store('pizzico:game', game);
 
 const ME: Seat = 0, IT: Seat = 1;
@@ -68,7 +69,7 @@ function seg<T>(label: string, opts: [string, T][], cur: T, pick: (v: T) => void
 
 // ───────── sheets ─────────
 function sheet(title: string, ...kids: Kid[]) {
-  const close = () => { e.remove(); if (screen === 'home') home(); };
+  const close = () => { e.remove(); if (screen === 'home' && !app.querySelector('.sheet')) home(); };
   const e = h('section', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('header', {}, h('h1', {}, title), h('button', { class: 'done', on: close }, tr('Done', 'Fine'))), ...kids);
   app.append(e); return e;
 }
@@ -81,10 +82,22 @@ function version() {
   const says = h('small', { 'aria-live': 'polite' }, `${tr('This version', 'Questa versione')}: ${BUILT.toLocaleString(tr('en-US', 'it-IT'), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}`);
   return h('button', { class: 'row', on: async () => { says.textContent = tr('Looking for a newer version', 'Cerco una versione più recente'); const c = await check(); says.textContent = c === 'latest' ? tr('You have the newest version.', 'Hai già la versione più recente.') : c === 'offline' ? tr('Couldn’t check. Are you online?', 'Controllo non riuscito. Hai la connessione?') : tr('Getting the new version. It opens by itself.', 'Sto scaricando la nuova versione. Si aprirà da sola.'); } }, h('span', {}, tr('Check for updates', 'Cerca aggiornamenti'), says));
 }
+/** Opens the backs, and shows the one in use. */
+function backRow() {
+  const pic = h('img', { class: 'mini', alt: '' }), name = h('small', {}), show = () => { pic.setAttribute('src', backUrl(set.back)); name.textContent = (ALL.find(b => b.id === set.back) ?? ALL[0]!).name; };
+  show(); return h('button', { class: 'row', 'data-backs': '1', on: () => backs(show) }, h('span', {}, tr('Card backs', 'Dorsi delle carte'), name), pic);
+}
+function backs(changed: () => void) {
+  const title = tr('Card backs', 'Dorsi delle carte'), about = h('div', { class: 'about', 'aria-live': 'polite' }), all: HTMLElement[] = [];
+  const mark = () => { for (const b of all) b.setAttribute('aria-checked', String(b.dataset.back === set.back)); const b = ALL.find(x => x.id === set.back) ?? ALL[0]!; about.replaceChildren(h('b', {}, b.name), b.note); };
+  const e = sheet(title, h('div', { role: 'radiogroup', 'aria-label': title }, ...BACKS.flatMap(g => [H(g.name), h('div', { class: 'backs' }, ...g.backs.map(b => { const x = h('button', { role: 'radio', 'data-back': b.id, on: () => { set.back = b.id; apply(); mark(); changed(); } }, h('img', { src: backUrl(b.id), alt: '', draggable: 'false' }), b.name); all.push(x); return x; }))])), about);
+  mark(); return e;
+}
 function options() {
   const r = set.rules;
   sheet(tr('Options', 'Opzioni'),
     h('p', { class: 'lab' }, 'Language, lingua'), seg<Lang>('Language, lingua', [['English', 'en'], ['Italiano', 'it']], LANG, setLang),
+    backRow(),
     toggle(tr('Sound', 'Suoni'), tr('Cards, recorded at a real table', 'Carte registrate a un vero tavolo da gioco'), set.sound, v => { set.sound = v; unlock(); }),
     toggle(tr('Faster play', 'Gioco veloce'), tr('Shorter pauses', 'Pause più brevi'), set.fast, v => { set.fast = v; }),
     toggle(tr('Number tabs', 'Numeretti sulle carte'), tr('A small number on each card in your hand', 'Un piccolo numero su ogni carta che hai in mano'), set.tabs, v => { set.tabs = v; }),
@@ -120,7 +133,7 @@ function credits() {
     H(tr('The cards', 'Le carte')), h('p', {}, tr('Tarot pack by F. F. Solesio, Genoa, 1865. Source: Bibliothèque nationale de France, by way of ', 'Tarocchi di F. F. Solesio, Genova, 1865. Fonte: Bibliothèque nationale de France, tramite '), a('Wikimedia Commons', 'https://commons.wikimedia.org/wiki/Category:Piedmontese_tarot_deck_-_Solesio_-_1865'), '.'),
     P(tr('The history in Meet the Cards names its sources at the foot of each page.', 'Nelle pagine di Le carte da vicino, le fonti sono indicate in fondo.')),
     P(tr('Restored for this app: the paper was cleaned and the faded ink strengthened. On 14 cards, letters too worn to read were replaced with the same letter from another card in the pack.', 'Restaurate per questa app: il fondo è stato pulito e l’inchiostro sbiadito ravvivato. Su 14 carte, le lettere ormai illeggibili sono state sostituite con la stessa lettera presa da un’altra carta del mazzo.')),
-    H(tr('Sounds and lettering', 'Suoni e caratteri')), P(tr('The cards were recorded at a real card table. The typefaces are IM Fell Double Pica and Alegreya Sans, SIL Open Font License.', 'Le carte sono state registrate a un vero tavolo da gioco. I caratteri sono IM Fell Double Pica e Alegreya Sans, SIL Open Font License.')),
+    P(tr('The back in black is the original. The other card backs were made for this app, some from the pack’s own pictures.', 'Il dorso in nero è l’originale. Gli altri sono stati fatti per questa app, alcuni con le figure del mazzo.')), H(tr('Sounds and lettering', 'Suoni e caratteri')), P(tr('The cards were recorded at a real card table. The typefaces are IM Fell Double Pica and Alegreya Sans, SIL Open Font License.', 'Le carte sono state registrate a un vero tavolo da gioco. I caratteri sono IM Fell Double Pica e Alegreya Sans, SIL Open Font License.')),
     H(tr('The app', 'L’app')), h('p', {}, tr('Free software under the GPL. If you know this game and something here looks wrong, please ', 'Software libero con licenza GPL. Se conosci questo gioco e qualcosa qui non ti torna, '), a(tr('open an issue', 'scrivilo su GitHub'), 'https://github.com/Mpenja/pizzico/issues'), '.'));
 }
 
