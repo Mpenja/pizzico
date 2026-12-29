@@ -30,7 +30,7 @@ export const BACKS: { name: string; backs: Back[] }[] = [
     { id: 'manarola', name: 'Manarola', note: tr('At Christmas its hill fills with figures made of lights, a tradition begun in 1961 by Mario Andreoli, a railwayman.', 'A Natale la collina si riempie di figure fatte di luci, una tradizione iniziata nel 1961 dal ferroviere Mario Andreoli.') },
     { id: 'riomaggiore', name: 'Riomaggiore', note: tr('Tall houses down a narrow valley, and boats pulled up on the ramp.', 'Case alte lungo una valle stretta, e le barche tirate in secca sulla rampa.') },
     { id: 'levanto', name: 'Levanto', note: tr('The rose window of Sant’Andrea, set in white marble and green local stone.', 'Il rosone di Sant’Andrea, fra marmo bianco e pietra verde del posto.') } ] },
-  { name: tr('Genoa and both Rivieras', 'Genova e le due Riviere'), backs: [
+  { name: tr('Genova and the Rivieras', 'Genova e le Riviere'), backs: [
     { id: 'genova', name: 'Genova', note: tr('The Lanterna, symbol of the city. The lighthouse has looked much like this since it was rebuilt in 1543.', 'La Lanterna, simbolo della città. Il faro ha più o meno questo aspetto da quando fu ricostruito, nel 1543.') },
     { id: 'camogli', name: 'Camogli', note: tr('Houses up to six floors high, with shutters and cornices painted on, and the basilica on its rock.', 'Case alte fino a sei piani, con persiane e cornicioni dipinti, e la basilica sullo scoglio.') },
     { id: 'portofino', name: 'Portofino', note: tr('The harbor, with San Giorgio and Castello Brown on the hill.', 'Il porticciolo, con San Giorgio e il Castello Brown sulla collina.') },
