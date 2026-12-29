@@ -1,0 +1,26 @@
+{
+  "name": "pizzico",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pizzico: learn and play tarocchi a pizzico, the two-handed Ligurian tarot game, offline on your phone",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/im-fell-double-pica": "^6.0.0",
+    "@fontsource/im-fell-double-pica-sc": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "license": "GPL-3.0-only"
+}
