@@ -12,9 +12,10 @@ h1, h2, .fell { font-family: "IM Fell Double Pica SC", Georgia, serif; font-weig
 
 /* title */
 .home { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: calc(-1 * env(safe-area-inset-bottom)); }
-.home > header { text-align: center; padding-top: clamp(6px, 3.5vh, 40px); }
+.home > header { position: relative; text-align: center; padding-top: clamp(6px, 3.5vh, 40px); }
 .home h1 { margin: 0; font-size: clamp(54px, 10.5vh, 84px); line-height: 1; }
 .home header p { margin: 4px 0 0; font: italic 400 22px/1.2 "IM Fell Double Pica", Georgia, serif; }
+.lang { position: absolute; right: 10px; top: 0; min-height: 44px; padding: 0 8px; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .view { position: relative; flex: 1; min-height: 0; margin-top: 14px; display: flex; flex-direction: column; justify-content: flex-end; }
 .view > svg { display: block; width: 100%; height: auto; flex: none; margin-bottom: -1px; }
 .fan { position: absolute; left: 50%; top: 0; bottom: min(34vw, 212px); aspect-ratio: 440 / 770; max-width: 42%; transform: translateX(-50%); }
@@ -40,7 +41,7 @@ h1, h2, .fell { font-family: "IM Fell Double Pica SC", Georgia, serif; font-weig
 .mark { position: absolute; left: 0; top: 0; min-width: 27px; height: 26px; padding: 0 5px; border-radius: 5px 0 7px 0; background: var(--paper); color: var(--ink); font-size: 20px; line-height: 26px; font-weight: 800; text-align: center; } .mark.trump { background: var(--deep); color: #fff; }
 .show2 { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; } .show2 > div, .duel { container-type: size; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 8px; } .show2 figcaption { flex: none; padding-top: 6px; text-align: center; line-height: 1.2; }
 .show2 .pc { flex: none; width: min((100cqw - (var(--n) - 1) * 8px) / var(--n), 99cqh / 1.75, 136px); } .n1 { --n: 1; } .n2 { --n: 2; } .n3 { --n: 3; } .n4 { --n: 4; } .n5 { --n: 5; }
-.duel { gap: 18px; } .duel .pc { flex: none; width: min(40cqw, 99cqh / 1.75, 150px); } .slot2 { background: none; border: 2px dashed #8fa3cc; box-shadow: none; display: grid; place-items: center; color: #d5dcec; }
+.duel { gap: 18px; } .duel .pc { flex: none; width: min(40cqw, 99cqh / 1.75, 150px); } .slot2 { background: none; border: 2px dashed #8fa3cc; box-shadow: none; display: grid; place-items: center; text-align: center; color: #d5dcec; }
 .step .say { position: static; flex: none; height: auto; min-height: 74px; padding: 9px 20px; } .step .say span { font-size: 18px; line-height: 1.25; }
 .pick6 { flex: none; display: flex; justify-content: center; gap: 8px; padding: 14px 16px 0; } .pick6 .pc { flex: 0 1 min(100px, 12.5vh); min-width: 0; transition: transform .2s, filter .2s, opacity .2s; } .pick6 .miss { filter: brightness(.6); } .pick6 .hit { box-shadow: 0 0 0 4px var(--gold); transform: translateY(-4px); } .pick6 .played { opacity: .25; transform: none; } .pick6.done button { cursor: default; } .pick6.n6 { gap: 5px; padding-inline: 10px; }
 .alone .body { flex: none; } .alone .pick6 { container-type: size; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--c), auto); justify-content: center; align-content: center; gap: 12px; padding: 0 16px; --c: 2; --r: 2; } .alone .pick6.n6 { --c: 3; } .alone .pick6.n2 { --r: 1; } .alone .pick6 .pc { flex: none; width: min((100cqw - 40px) / var(--c), (100cqh - 34px) / var(--r) / 1.75, 150px); }
@@ -91,9 +92,9 @@ h1, h2, .fell { font-family: "IM Fell Double Pica SC", Georgia, serif; font-weig
 .trump .tab { background: var(--deep); color: #fff; } .mine .tab { display: block; } .no-tabs .tab { display: none; }
 .mine { cursor: pointer; } .mine.wait { cursor: default; } .mine.dim .fc { filter: brightness(.72) saturate(.8); }
 .mine.pick .fc { box-shadow: 0 0 0 7px var(--gold), 0 8px 20px rgba(8,16,34,.7); filter: none; }
-.slot { position: absolute; border: 2px dashed #8fa3cc; border-radius: 9px; display: grid; place-items: center; color: #d5dcec; }
+.slot { position: absolute; border: 2px dashed #8fa3cc; border-radius: 9px; display: grid; place-items: center; text-align: center; color: #d5dcec; }
 .left { position: absolute; text-align: center; font-size: 17px; }
-.tag { position: absolute; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 12px; font-size: 17px; line-height: 24px; white-space: nowrap; } .tag b { font-weight: 800; }
+.tag { position: absolute; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; font-size: 16.5px; line-height: 24px; white-space: nowrap; } .tag b { font-weight: 800; }
 .say { position: absolute; left: 0; right: 0; height: 64px; padding: 0 14px; display: flex; align-items: center; gap: 8px; background: var(--glass); color: var(--ink); line-height: 1.18; }
 .say > div { flex: 1; min-width: 0; } .say b { display: block; font-size: 20px; font-weight: 800; } .say span { display: block; font-size: 16.5px; }
 .say button { flex: none; min-height: 44px; padding: 0 13px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 800; } .say button.quiet { background: none; color: inherit; padding: 0 6px; }
@@ -114,7 +115,8 @@ h1, h2, .fell { font-family: "IM Fell Double Pica SC", Georgia, serif; font-weig
 .rcs { display: flex; justify-content: center; gap: 12px; margin: 14px 0; } .rc { flex: 0 1 112px; min-width: 0; text-align: center; } .rc img { display: block; width: 100%; aspect-ratio: 440 / 770; border-radius: 6%/3.5%; box-shadow: 0 1px 5px rgba(27,42,74,.5); } .rc small { display: block; margin-top: 7px; font-size: 16.5px; font-weight: 700; } .rc.best img { box-shadow: 0 0 0 4px var(--sea); } .rcs.many { flex-wrap: wrap; gap: 6px; } .rcs.many .rc { flex-basis: 15%; } .fine { font-size: 16.5px; padding-top: 10px; border-top: 1px solid rgba(27,42,74,.3); }
 
 /* score */
-.result { display: flex; flex-direction: column; justify-content: center; } .result h1 { font-size: 42px; text-align: center; padding-top: env(safe-area-inset-top); } .result > p { text-align: center; }
+/* centered while it fits, and scrolled from the top when it doesn't */
+.result { display: flex; flex-direction: column; } .result > :first-child { margin-top: auto; } .result > :last-child { margin-bottom: auto; } .result h1 { font-size: clamp(32px, 9.4vw, 42px); text-align: center; padding-top: env(safe-area-inset-top); } .result > p { text-align: center; }
 .result.win { background: #f4e3a6; }
 .result table { width: 100%; margin: 18px 0; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; } .result thead th { text-align: right; font-weight: 800; } .result td { text-align: right; font-size: 21px; } .result tbody th { text-align: left; font-weight: 500; } .result th, .result td { padding: 6px 2px; } .result tbody tr { border-top: 1px solid rgba(27,42,74,.25); } .result .sum th, .result .sum td { font-weight: 800; border-top: 2px solid var(--ink); }
 .acts { display: flex; flex-direction: column; gap: 10px; }

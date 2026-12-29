@@ -1,6 +1,8 @@
 // What the Meet the Cards pages say. "look" describes the picture itself; "tale" is history, and always names its sources.
+import { FONTI, NOTE, STORIE, TESTI, VOCI } from './cards-it';
+import { tr } from './lang';
 export type Src = 'met' | 'wikiTarot' | 'wikiTrionfi' | 'wikiReading' | 'wikiMarseille' | 'wikiPopess' | 'wikiTower' | 'wikiHanged' | 'heritage' | 'forum' | 'artuk' | 'history' | 'ipcs' | 'wopc' | 'stencil' | 'artisan' | 'sbiro' | 'sbiroPinch' | 'pagat' | 'commons' | 'gallica';
-export const SOURCES: Record<Src, [string, string]> = {
+const SOURCES_EN: Record<Src, [string, string]> = {
   met: ['The Met: Before Fortune-Telling', 'https://www.metmuseum.org/en/perspectives/tarot-2'],
   wikiTarot: ['Wikipedia: Tarot', 'https://en.wikipedia.org/wiki/Tarot'],
   wikiTrionfi: ['Wikipedia: Trionfi', 'https://en.wikipedia.org/wiki/Trionfi_(cards)'],
@@ -24,7 +26,7 @@ export const SOURCES: Record<Src, [string, string]> = {
   gallica: ['Gallica, French national library: this pack', 'https://gallica.bnf.fr/ark:/12148/btv1b10513772t'],
 };
 /** Words in {braces} anywhere in the text open one of these. */
-export const TERMS: Record<string, string> = {
+const TERMS_EN: Record<string, string> = {
   tarocchi: 'The Italian name for tarot, both the cards and the games played with them. The oldest name was trionfi, or triumphs.',
   trionfi: 'Triumphs, the old Italian name for the trumps. The English word “trump” comes from it. In this game, trionfi is also the combination of ten or more trumps.',
   trump: 'One of 21 picture cards that beat every suit. In Italian they were called trionfi, or triumphs.',
@@ -41,7 +43,7 @@ export const TERMS: Record<string, string> = {
 export interface Info { it: string; say: string; look: string; tale?: string; src?: Src[] }
 const T = (it: string, say: string, look: string, tale?: string, ...src: Src[]): Info => ({ it, say, look, tale, src });
 
-export const INFO: Record<string, Info> = {
+const INFO_EN: Record<string, Info> = {
   t0: T('Il Matto', 'eel MAHT-toh', 'A traveler strides along with his bundle on a stick over his shoulder. A striped animal, much like a cat, claws at his leg. He doesn’t seem to notice.', 'Most Piedmontese packs swapped the animal for a butterfly. This one kept its claws. The Matto has no number, because he stands outside the order of the {trump}s.', 'wikiMarseille'),
   t1: T('Il Bagatto', 'eel bah-GAHT-toh', 'A man in a wide hat stands at a table covered with odds and ends: a knife, some rings, a small cup, an inkwell with its quill. He holds up a short wand.', 'In early lists he is a mountebank, a street performer. Some Piedmontese card makers called him il Ciabattino, the cobbler, perhaps because of all those tools.', 'met', 'ipcs'),
   t2: T('La Papessa', 'lah pah-PESS-sah', 'A woman in a papal crown sits before a curtain, with an open book in her lap.', 'A female pope has always caused talk. She is often linked with the legend of Pope Joan. For the oldest painted version, scholars have suggested Sister Manfreda, a relative of the Visconti family of Milan whose followers chose her as pope. She was burned in 1300. In some later packs, card makers replaced her with Juno or a Spanish captain.', 'wikiPopess', 'wikiMarseille'),
@@ -127,14 +129,14 @@ export const INFO: Record<string, Info> = {
 };
 /** Where the maker's name is hidden, apart from the aces and the 2 of cups. */
 export const HIDDEN = ['d11', 'd12', 'c13', 'c14', 's11', 's12', 'b14'];
-export const SUIT_NOTES = [
+const NOTES_EN = [
   'Coins and cups have no numbers printed on them, so you count the pictures. The tab in the corner is there to help.',
   'Coins and cups have no numbers printed on them, so you count the pictures. The tab in the corner is there to help.',
   'Curved blades make the oval. Even numbers have only curved blades, and odd numbers add a straight sword. There is a Roman numeral at each side. The curves may go back to the scimitars on the playing cards of Mamluk Egypt.',
   'Crossed batons make a lattice. Odd numbers add one standing upright. There is a Roman numeral at each side. On the playing cards of Mamluk Egypt, batons were polo sticks.',
 ];
 export interface Story { id: string; name: string; about: string; parts: ({ p: string } | { show: string[]; note?: string } | { compare: string } | { hunt: true })[]; src: Src[] }
-export const STORIES: Story[] = [
+const STORIES_EN: Story[] = [
   { id: 'began', name: 'How tarot began', about: 'A card game, long before fortune-telling', src: ['met', 'history', 'wikiTrionfi', 'wikiReading', 'wikiTarot'], parts: [
     { p: 'Tarot was invented to play with. In northern Italy, in the first half of the 1400s, someone took an ordinary pack of four suits and added a set of picture cards that could beat all the rest. They were called {trionfi}, triumphs, and gave us the word “trump.”' },
     { p: 'The oldest mention we know of is from September 1440. Giusto Giusti, a legal official, wrote down that he had given a special pack made in Florence to Sigismondo Malatesta, the lord of Rimini.' }, { show: ['t4', 't10', 't21'], note: 'Emperor, Wheel and World: pictures people of the time knew well' },
@@ -157,3 +159,13 @@ export const STORIES: Story[] = [
     { p: 'The lettering needed more help. On 14 cards some letters were too worn to save, so they were replaced with the same letter from another card in this pack. On the king of coins and a few others, the old smudges were left as they are.' }, { compare: 't14' },
     { p: 'You can see the original of any card. Open its page and tap Original.' } ] },
 ];
+
+const HOME: Partial<Record<Src, string>> = { sbiro: 'https://sbiro-eu.pages.dev/ita.html', sbiroPinch: 'https://sbiro-eu.pages.dev/ita/tarocchi-a-pizzico.html' };
+export interface Texts { sources: Record<Src, [string, string]>; terms: Record<string, string>; info: Record<string, Info>; notes: string[]; stories: Story[] }
+export const ENGLISH: Texts = { sources: SOURCES_EN, terms: TERMS_EN, info: INFO_EN, notes: NOTES_EN, stories: STORIES_EN };
+export const ITALIAN: Texts = {
+  sources: Object.fromEntries(Object.entries(SOURCES_EN).map(([k, [, u]]) => [k, [FONTI[k]!, HOME[k as Src] ?? u]])) as Record<Src, [string, string]>, terms: VOCI, notes: NOTE,
+  info: Object.fromEntries(Object.entries(INFO_EN).map(([k, i]) => [k, { ...i, look: TESTI[k]![0], tale: TESTI[k]![1] }])),
+  stories: STORIES_EN.map(t => { const w = STORIE[t.id]!, text = w.text.slice(); return { ...t, name: w.name, about: w.about, parts: t.parts.map(p => ('p' in p ? { p: text.shift()! } : 'show' in p && p.note ? { ...p, note: text.shift()! } : p)) }; }),
+};
+export const { sources: SOURCES, terms: TERMS, info: INFO, notes: SUIT_NOTES, stories: STORIES } = tr(ENGLISH, ITALIAN);

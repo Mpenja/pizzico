@@ -1,15 +1,22 @@
 // Small helpers for names and elements, shared by the screens.
 import { type Card, type Meld, MATTO, isTrump, rank, suitIx, trumpNo } from './engine';
+import { tr } from './lang';
 
-export const TRUMPS = ['Bagatto', 'Popess', 'Empress', 'Emperor', 'Pope', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Wheel of Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Stars', 'Moon', 'Sun', 'Judgment', 'World'];
-export const RANKS = ['ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'knight', 'queen', 'king'], SUIT = ['coins', 'cups', 'swords', 'batons'], ONE = ['a coin', 'a cup', 'a sword', 'a baton'];
+export const TRUMPS = tr(['Bagatto', 'Popess', 'Empress', 'Emperor', 'Pope', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Wheel of Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Stars', 'Moon', 'Sun', 'Judgment', 'World'],
+  ['il Bagatto', 'la Papessa', 'l’Imperatrice', 'l’Imperatore', 'il Papa', 'gli Amanti', 'la Carrozza', 'la Giustizia', 'l’Eremita', 'la Ruota di Fortuna', 'la Forza', 'l’Appeso', 'la Morte', 'la Temperanza', 'il Diavolo', 'la Torre', 'le Stelle', 'la Luna', 'il Sole', 'il Giudizio', 'il Mondo']);
+export const RANKS = tr(['ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'knight', 'queen', 'king'], ['asso', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'fante', 'cavallo', 'regina', 're']), SUIT = tr(['coins', 'cups', 'swords', 'batons'], ['denari', 'coppe', 'spade', 'bastoni']);
+/** A card of the suit, for "Follow with ...". In Italian one answers "to" a suit. */
+export const ONE = tr(['a coin', 'a cup', 'a sword', 'a baton'], SUIT);
+/** Jacks, knights, queens and kings. */
+export const COURTS = tr(['jacks', 'knights', 'queens', 'kings'], ['fanti', 'cavalli', 'regine', 're']);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export const nameOf = (c: Card) => (c === MATTO ? 'Matto' : isTrump(c) ? `${trumpNo(c)}, ${TRUMPS[trumpNo(c) - 1]}` : `${cap(RANKS[rank(c) - 1]!)} of ${SUIT[suitIx(c)]}`);
+export const nameOf = (c: Card) => (c === MATTO ? 'Matto' : isTrump(c) ? `${trumpNo(c)}, ${TRUMPS[trumpNo(c) - 1]}` : `${cap(RANKS[rank(c) - 1]!)} ${tr('of', 'di')} ${SUIT[suitIx(c)]}`);
 /** For the middle of a sentence. */
-export const the = (c: Card) => (c === MATTO ? 'the Matto' : isTrump(c) ? `trump ${trumpNo(c)}` : `the ${RANKS[rank(c) - 1]} of ${SUIT[suitIx(c)]}`);
-export const tabOf = (c: Card) => (c === MATTO ? 'M' : isTrump(c) ? String(trumpNo(c)) : ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'N', 'Q', 'K'][rank(c) - 1]!);
-export const pts = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
-export const meldName = (m: Meld) => (m.kind === 'trionfi' ? `${m.cards.length} trumps` : m.kind === 'gatti' ? 'Gatti' : 'suit' in m ? `Family of ${SUIT[m.suit]}` : `${m.kind === 'terno' ? 'Three' : 'Four'} ${RANKS[(m as { rank: number }).rank - 1]}s`);
+export const the = (c: Card) => (c === MATTO ? tr('the Matto', 'il Matto') : isTrump(c) ? tr(`trump ${trumpNo(c)}`, `il trionfo ${trumpNo(c)}`) : tr(`the ${RANKS[rank(c) - 1]} of ${SUIT[suitIx(c)]}`, `${rank(c) === 1 || rank(c) === 8 ? 'l’' : rank(c) === 13 ? 'la ' : 'il '}${RANKS[rank(c) - 1]} di ${SUIT[suitIx(c)]}`));
+/** The letters on the tabs. sbiro.eu writes J, C, Q and K in Italian: C is the cavallo. */
+export const tabOf = (c: Card) => (c === MATTO ? 'M' : isTrump(c) ? String(trumpNo(c)) : ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', tr('N', 'C'), 'Q', 'K'][rank(c) - 1]!);
+export const pts = (n: number) => tr(`${n} point${n === 1 ? '' : 's'}`, `${n} punt${n === 1 ? 'o' : 'i'}`);
+export const meldName = (m: Meld) => { const n = m.cards.length, court = COURTS[((m as { rank?: number }).rank ?? 11) - 11]; return m.kind === 'trionfi' ? tr(`${n} trumps`, `${n} trionfi`) : m.kind === 'gatti' ? 'Gatti' : 'suit' in m ? `${tr('Family of', 'Famiglia di')} ${SUIT[m.suit]}` : m.kind === 'terno' ? `${tr('Three', 'Terno di')} ${court}` : `${tr('Four', 'Quaterno di')} ${court}`; };
 
 export type Kid = Node | string | null | false | undefined;
 export function h(tag: string, props: Record<string, unknown> = {}, ...kids: Kid[]): HTMLElement {

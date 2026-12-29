@@ -1,5 +1,6 @@
 // Boccadasse, the little fishing harbor in Genoa, in the inks of the cards.
-export const harbor = `<svg role="img" aria-label="The harbor of Boccadasse: tall painted houses above a row of fishing boats" viewBox="0 8 390 226" preserveAspectRatio="xMidYMax slice">
+import { tr } from './lang';
+export const harbor = `<svg role="img" aria-label="${tr('The harbor of Boccadasse: tall painted houses above a row of fishing boats', 'Il porticciolo di Boccadasse: case alte e colorate sopra una fila di barche da pesca')}" viewBox="0 8 390 226" preserveAspectRatio="xMidYMax slice">
 <defs>
 <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><path d="M0 1h5" stroke="#1b2a4a" stroke-width="1.3"></path></pattern>
 <pattern id="pane" width="22" height="34" patternUnits="userSpaceOnUse"><path d="M7 9h8v14h-8z" fill="#2d5a50" stroke="#1b2a4a" stroke-width="1.4"></path><path d="M11 9v14M7 14h8M7 18h8" stroke="#1b2a4a" stroke-width="1"></path></pattern>

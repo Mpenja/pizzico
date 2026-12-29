@@ -1,4 +1,6 @@
 // The seven lessons, as plain data. tests/lessons.test.ts checks every trick in them against the real rules.
+import { tr } from './lang';
+import { LEZIONI } from './lessons-it';
 export interface Step {
   big: string; text: string;
   /** Cards laid out to look at, with an optional caption. */ show?: string[]; note?: string;
@@ -8,7 +10,7 @@ export interface Step {
 }
 export interface Lesson { id: string; name: string; about: string; steps: Step[] }
 
-export const LESSONS: Lesson[] = [
+const ENGLISH: Lesson[] = [
   { id: 'pack', name: 'Meet the pack', about: 'Suits, trumps and the Matto', steps: [
     { big: 'Tarot is a card game', text: 'People were playing it in northern Italy in the 1400s, long before anyone told fortunes with it. These cards were printed in Genoa in 1865.', show: ['t19', 'c13', 'd2'] },
     { big: 'Four suits', text: 'Coins, cups, swords and batons. Each has 14 cards.', show: ['d1', 'c1', 's1', 'b1'], note: 'The four aces' },
@@ -64,3 +66,6 @@ export const LESSONS: Lesson[] = [
     { big: 'You’re ready', text: 'That is the whole game. Your first hand comes next, with a few words of advice along the way. The Hint button is always there too.', show: ['t0', 't1', 't21'] },
   ] },
 ];
+export const ITALIAN: Lesson[] = ENGLISH.map(l => { const w = LEZIONI[l.id]!; return { ...l, name: w.name, about: w.about, steps: l.steps.map((s, i) => { const x = w.steps[i]!; return { ...s, big: x.big, text: x.text, note: x.note, ask: s.ask && { ...s.ask, yes: x.yes!, no: x.no! } }; }) }; });
+export { ENGLISH };
+export const LESSONS = tr(ENGLISH, ITALIAN);

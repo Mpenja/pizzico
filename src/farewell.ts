@@ -1,4 +1,5 @@
 // The end of a match, at Boccadasse. After a win the fishing boats come home with their lanterns lit; after a loss they stay out in the fog.
+import { tr } from './lang';
 import { h, svg } from './ui';
 const INK = '#0e1a36';
 const boat = (hull: string, stripe: string) => `<path d="M-46 0H46L34 24H-32z" fill="${hull}"/><path d="M-41 7H41L38 14H-37z" fill="${stripe}"/><path d="M6 0V-50" fill="none"/><path d="M6 -48C26 -40 34 -22 36 -6H6z" fill="#e6dcbc"/><path d="M-30 0V-22" fill="none"/>`;
@@ -20,7 +21,7 @@ function scene(win: boolean) {
   const boats = win
     ? [[80, 546, 1, '#e6dcbc', '#a93a2c', 'b1'], [314, 572, 1.08, '#8fb0b4', '#e6dcbc', 'b2'], [196, 624, 1.2, '#d9c15a', '#22386a', 'b3']]
     : [[300, 520, 0.42, '#8a94a4', '#6d7787', 'o1'], [120, 531, 0.5, '#8a94a4', '#6d7787', 'o2'], [222, 512, 0.34, '#97a0ae', '#7a8494', 'o3']];
-  return `<svg class="shore" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${win ? 'Boccadasse at night. The windows are lit, the moon is out, and three fishing boats come home with their lanterns burning.' : 'Boccadasse in the fog. The houses are dark and the fishing boats are still far out at sea.'}">
+  return `<svg class="shore" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${win ? tr('Boccadasse at night. The windows are lit, the moon is out, and three fishing boats come home with their lanterns burning.', 'Boccadasse di notte. Le finestre sono accese, in cielo c’è la luna e tre barche da pesca tornano a casa con le lanterne accese.') : tr('Boccadasse in the fog. The houses are dark and the fishing boats are still far out at sea.', 'Boccadasse nella nebbia. Le case sono buie e le barche da pesca sono ancora lontane, al largo.')}">
 <rect x="-400" width="1190" height="480" fill="${sky}"/>
 ${win ? `<g fill="#f3ead3" class="stars">${[[34, 262, 6], [22, 206, 4], [58, 296, 4], [112, 282, 5], [216, 288, 4], [262, 276, 5], [376, 282, 4.5], [-60, 220, 5], [-120, 290, 4], [450, 230, 5], [500, 290, 4]].map(s => star(...(s as [number, number, number]))).join('')}</g>` : ''}
 ${win ? `<circle cx="336" cy="234" r="50" fill="#f3e296" opacity=".16"/><circle cx="336" cy="234" r="42" fill="#f3e296" opacity=".22"/><image href="${import.meta.env.BASE_URL}cards/moon.webp" x="300" y="198" width="72" height="72"/>` : ''}
@@ -34,8 +35,8 @@ ${win ? '' : '<g class="fog" fill="#c9cfd8"><ellipse class="f1" cx="120" cy="420
 </svg>`;
 }
 export function farewell(win: boolean, mine: number, its: number, on: () => void): HTMLElement {
-  const title = win ? 'Hai vinto!' : 'Hai perso', go = h('button', { class: `big ${win ? 'main' : 'paper'}`, 'data-points': '1', on }, 'See the points');
-  const e = h('section', { class: `farewell ${win ? 'won' : 'lost'}`, role: 'dialog', 'aria-label': win ? 'You win' : 'The computer wins' }, svg(scene(win)),
-    h('div', { class: 'words' }, h('h1', { lang: 'it' }, title), h('p', {}, win ? `You win, ${mine} to ${its}.` : `The computer wins, ${its} to ${mine}.`), h('p', { class: 'fair' }, win ? 'The boats are home.' : 'The boats are still out. Tomorrow is another day.')), go);
+  const title = win ? 'Hai vinto!' : 'Hai perso', go = h('button', { class: `big ${win ? 'main' : 'paper'}`, 'data-points': '1', on }, tr('See the points', 'Vedi i punti'));
+  const e = h('section', { class: `farewell ${win ? 'won' : 'lost'}`, role: 'dialog', 'aria-label': win ? tr('You win', 'Hai vinto') : tr('The computer wins', 'Vince il computer') }, svg(scene(win)),
+    h('div', { class: 'words' }, h('h1', { lang: 'it' }, title), h('p', {}, win ? tr(`You win, ${mine} to ${its}.`, `${mine} a ${its} per te.`) : tr(`The computer wins, ${its} to ${mine}.`, `${its} a ${mine} per il computer.`)), h('p', { class: 'fair' }, win ? tr('The boats are home.', 'Le barche sono tornate a casa.') : tr('The boats are still out. Tomorrow is another day.', 'Le barche sono ancora al largo. Domani è un altro giorno.'))), go);
   return e;
 }

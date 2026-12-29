@@ -1,4 +1,5 @@
 // Looking back over a finished hand: the card that cost the most, and one thing to try next time.
+import { tr } from './lang';
 import { compare } from './ai';
 import { type Card, type Rules, type Seat, type State, MATTO, dealFrom, declare, isTrump, legalNow, melds, newMatch, play, points, secondWins, trumpNo } from './engine';
 
@@ -59,12 +60,12 @@ export function review(log: Log, me: Seat, rng: () => number = Math.random, prog
   return { ...base, trick: worst.trick, led: worst.s.led, played: worst.played, best: worst.r.best, loss: worst.r.loss, exact: worst.r.exact, lesson: lessonOf(worst.s, worst.played, worst.r.best) };
 }
 export const ADVICE: Record<Lesson, string> = {
-  declare: 'Watch for the gold ribbon, and declare as soon as you can. Once you play one of the cards, the chance is gone.',
-  matto: 'Think of the Matto as a way to dodge one bad trick. The best time is when a strong card is led and you would have to give up something good.',
-  cheap: 'When you can’t win a trick, let go of your cheapest card. Queens, knights and jacks are points for the other side.',
-  trump: 'Win with the lowest card that does the job, and keep your high trumps for tricks with kings and queens in them.',
-  win: 'Before you let a trick go, count what’s in it. Winning also means you draw first and lead next.',
-  lead: 'Before you lead, ask what could beat your card and whether the computer has shown it. Low plain cards are the safest way out.',
-  last: 'When the stock is empty, tap the eye at the top. Every card you haven’t seen is in the computer’s hand, so you can plan each trick.',
-  none: 'Hints use the same thinking. When you aren’t sure, tap one and see if it agrees with you.',
+  declare: tr('Watch for the gold ribbon, and declare as soon as you can. Once you play one of the cards, the chance is gone.', 'Guarda la fascia dorata e dichiara appena puoi. Se giochi una di quelle carte, l’occasione è persa.'),
+  matto: tr('Think of the Matto as a way to dodge one bad trick. The best time is when a strong card is led and you would have to give up something good.', 'Il Matto serve a schivare una brutta presa. Il momento migliore è quando il computer attacca forte e dovresti cedere una carta buona.'),
+  cheap: tr('When you can’t win a trick, let go of your cheapest card. Queens, knights and jacks are points for the other side.', 'Quando non puoi vincere una presa, lascia la carta che vale meno. Regine, cavalli e fanti sono punti per l’avversario.'),
+  trump: tr('Win with the lowest card that does the job, and keep your high trumps for tricks with kings and queens in them.', 'Vinci con la carta più bassa che basta, e tieni i trionfi alti per le prese con re e regine.'),
+  win: tr('Before you let a trick go, count what’s in it. Winning also means you draw first and lead next.', 'Prima di lasciar andare una presa, conta che cosa c’è dentro. Chi vince, poi, pesca per primo e attacca.'),
+  lead: tr('Before you lead, ask what could beat your card and whether the computer has shown it. Low plain cards are the safest way out.', 'Prima di attaccare, chiediti che cosa può battere la tua carta e se il computer l’ha già mostrato. Le carte basse di seme sono le più sicure.'),
+  last: tr('When the stock is empty, tap the eye at the top. Every card you haven’t seen is in the computer’s hand, so you can plan each trick.', 'Quando il pozzo è vuoto, tocca l’occhio in alto. Ogni carta che non hai visto è in mano al computer, quindi puoi studiare ogni presa.'),
+  none: tr('Hints use the same thinking. When you aren’t sure, tap one and see if it agrees with you.', 'Il pulsante Aiuto ragiona allo stesso modo. Quando hai un dubbio, toccalo e guarda se la pensa come te.'),
 };
