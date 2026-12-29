@@ -12,6 +12,7 @@ import {
 import { harbor } from './harbor';
 import { learned, lessons } from './learn';
 import { LESSONS } from './lessons';
+import { meet } from './meet';
 import { reason } from './reason';
 import { setSound, sfx, unlock } from './sound';
 import { think } from './think';
@@ -48,8 +49,9 @@ function home() {
       seg<Level>('Computer', [['Easy', 'easy'], ['Hard', 'hard']], set.level, v => { set.level = v; if (game) { game.level = v; save(); } }),
       live && h('button', { class: 'big red', on: () => { unlock(); table(); } }, 'Continue', h('small', {}, `Hand ${live.s.handNo}, you ${live.s.totals[0]}, computer ${live.s.totals[1]}`)),
       h('div', { class: 'two' }, h('button', { class: `big ${fresh ? 'red' : 'paper'}`, on: learn }, 'Learn to play'), h('button', { class: `big ${live || fresh ? 'paper' : 'red'}`, on: start }, live ? 'New match' : 'Play a match')),
-      h('nav', {}, h('button', { on: rules }, 'How to play'), h('button', { on: options }, 'Options'), h('button', { on: credits }, 'Credits')))));
+      h('nav', {}, h('button', { on: cards, 'aria-label': 'Meet the cards' }, 'The cards'), h('button', { on: rules }, 'How to play'), h('button', { on: options }, 'Options'), h('button', { on: credits }, 'Credits')))));
 }
+function cards() { run++; screen = 'learn'; meet(app, home); }
 function learn() {
   run++; screen = 'learn';
   lessons(app, home, () => { game = { s: newMatch({ ...DEFAULT_RULES, hands: 1 }, Math.random, IT), opening: true, result: null, level: 'easy', coach: [] }; save(); table(); });
@@ -111,6 +113,7 @@ function credits() {
   const a = (t: string, u: string) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t);
   sheet('Credits', H('The game'), h('p', {}, 'The rules come from ', a('sbiro.eu', 'https://sbiro-eu.pages.dev/ita/tarocchi-a-pizzico.html'), ', which recorded them from the players who still knew them, among them Romano Romani and Patrizia Cuneo of Genoa.'),
     H('The cards'), h('p', {}, 'Tarot pack by F. F. Solesio, Genoa, 1865. Source: Bibliothèque nationale de France, by way of ', a('Wikimedia Commons', 'https://commons.wikimedia.org/wiki/Category:Piedmontese_tarot_deck_-_Solesio_-_1865'), '.'),
+    P('The history in Meet the Cards names its sources at the foot of each page.'),
     P('Restored for this app: the paper was cleaned and the faded ink strengthened. On 14 cards, letters too worn to read were replaced with the same letter from another card in the pack.'),
     H('Sounds and lettering'), P('The cards were recorded at a real card table. The typefaces are IM Fell Double Pica and Alegreya Sans, SIL Open Font License.'),
     H('The app'), h('p', {}, 'Free software under the GPL. If you know this game and something here looks wrong, please ', a('open an issue', 'https://github.com/Mpenja/pizzico/issues'), '.'));

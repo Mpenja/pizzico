@@ -15,6 +15,8 @@ export default defineConfig({
       start_url: base, scope: base, display: 'standalone', orientation: 'portrait', background_color: '#22386a', theme_color: '#22386a',
       icons: [{ src: `${base}icons/pizzico-192.png`, sizes: '192x192', type: 'image/png' }, { src: `${base}icons/pizzico-512.png`, sizes: '512x512', type: 'image/png' }, { src: `${base}icons/pizzico-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
     },
-    workbox: { globPatterns: ['**/*.{js,css,html,png,webp,woff2,webmanifest,wav}'], navigateFallback: `${base}index.html` },
+    workbox: { globPatterns: ['**/*.{js,css,html,png,webp,woff2,webmanifest,wav}'], globIgnores: ['large/**', 'original/**'], navigateFallback: `${base}index.html`,
+      // the big pictures are fetched when they are first looked at, and then kept
+      runtimeCaching: [{ urlPattern: /\/(large|original)\/\w+\.webp$/, handler: 'CacheFirst', options: { cacheName: 'pictures', expiration: { maxEntries: 200 }, cacheableResponse: { statuses: [200] } } }] },
   })],
 });
