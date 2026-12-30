@@ -103,6 +103,10 @@ h1, h2, .fell { font-family: "IM Fell Double Pica SC", Georgia, serif; font-weig
 .show b { display: block; font: 400 34px/1.1 "IM Fell Double Pica SC", Georgia, serif; } .show div { display: flex; justify-content: center; gap: 8px; margin: 10px 0; } .show img { width: min(21%, 92px); border-radius: 5px; box-shadow: 0 1px 5px rgba(27,42,74,.5); } .show .many { flex-wrap: wrap; gap: 5px; } .show .many img { width: 12.5%; } .show span { font-size: 20px; font-weight: 700; }
 @keyframes show { from { opacity: 0; transform: translateY(-16px); } }
 
+/* the credits: a line to open, a dedication and a sign-off */
+.motto { font: italic 400 24px/1.3 "IM Fell Double Pica", Georgia, serif; }
+.envoi { margin-top: 30px; padding-top: 22px; border-top: 2px solid var(--ink); text-align: center; } .envoi p { margin: 0 0 12px; }
+
 /* choosing a back */
 .row .mini { flex: none; width: 34px; aspect-ratio: 440 / 770; border-radius: 3px; box-shadow: 0 1px 4px rgba(27,42,74,.5); }
 .backs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; margin: 12px 0 6px; } .backs button { text-align: center; font-size: 17px; font-weight: 700; line-height: 1.2; }

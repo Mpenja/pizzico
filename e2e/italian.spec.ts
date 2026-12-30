@@ -6,7 +6,7 @@ const shot = (p: Page, n: string) => p.screenshot({ path: `test-results/I-${n}.p
 /** English words anywhere on the page, spoken labels included. Source names are left out: they are titles. */
 const english = (p: Page) => p.evaluate(() => {
   const bad = /\b(the|you|your|yours|and|of|with|cards?|tricks?|trumps?|play|played|hand|back|done|next|points?|hint|options|continue|easy|hard|worth|wins?|tap|coins|cups|swords|batons|king|queen|knight|jack|ace|lead|leads|close|not|now)\b/i, out: string[] = [];
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement!; if (e.closest('.src, script, style, [lang=en]')) continue; const t = w.currentNode.textContent!.replace(/Meet the Cards|SIL Open Font License|«trump»|Double Pica/g, ''); if (bad.test(t)) out.push(t); }
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement!; if (e.closest('.src, script, style, [lang=en]')) continue; const t = w.currentNode.textContent!.replace(/Meet the Cards|IM Fell Double Pica|SIL Open Font License|«trump»|Double Pica/g, ''); if (bad.test(t)) out.push(t); }
   for (const e of document.querySelectorAll('[aria-label],[alt]')) for (const k of ['aria-label', 'alt']) { const t = e.getAttribute(k) ?? ''; if (bad.test(t) && t !== 'Language, lingua') out.push(`${k}: ${t}`); }
   return [...new Set(out)];
 });
